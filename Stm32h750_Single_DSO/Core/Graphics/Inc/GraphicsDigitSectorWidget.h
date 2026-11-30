@@ -41,4 +41,8 @@ typedef struct{
 } GraphicsDigitSectorWidget;
 //----------------------------------------------------------------------------------------------------------//
 void GraphicsDrawDigitSectorWidget(GraphicsDigitSectorWidget *digitSectorWidget);
+void GraphicsDigitSectorPevious(GraphicsDigitSectorWidget *digitSectorWidget);
+void GraphicsDigitSectorNext(GraphicsDigitSectorWidget *digitSectorWidget);
+void GraphicsDigitSectorIncrement(GraphicsDigitSectorWidget *digitSectorWidget);
+void GraphicsDigitSectorDecrement(GraphicsDigitSectorWidget *digitSectorWidget);
 #endif /* GRAPHICS_INC_GRAPHICSDIGITSECTORWIDGET_H_ */

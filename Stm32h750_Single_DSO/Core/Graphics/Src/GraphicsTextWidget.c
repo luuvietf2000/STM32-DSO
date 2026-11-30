@@ -11,7 +11,6 @@ static void GraphicsRenderTextContent(GraphicsTextWidget *text, char *content, u
 static void GraphicsCalculateTextDisplayPosition(GraphicsTextWidget *text, uint32_t length, uint32_t *xDisplay, uint32_t *yDisplay, uint32_t *columnDisplay, uint32_t *rowDisplay);
 //----------------------------------------------------------------------------------------------------------//
 
-
 void GraphicsDrawTextWidget(GraphicsTextWidget *text){
 	uint32_t xDisplay, yDisplay;
 	uint32_t columnDisplay, rowDisplay;
@@ -50,10 +49,7 @@ static void GraphicsCalculateTextDisplayPosition(GraphicsTextWidget *text, uint3
 	);
 }
 
-static void GraphicsRenderTextContent(GraphicsTextWidget *text, char *content,
-                                      uint32_t bgColor,
-                                      uint16_t xDisplay, uint16_t yDisplay,
-                                      uint16_t columnDisplay, uint16_t rowDisplay){
+static void GraphicsRenderTextContent(GraphicsTextWidget *text, char *content, uint32_t bgColor, uint16_t xDisplay, uint16_t yDisplay, uint16_t columnDisplay, uint16_t rowDisplay){
 
     if(rowDisplay == 0U || columnDisplay == 0U)
         return;

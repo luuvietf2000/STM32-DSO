@@ -4,7 +4,7 @@
 //----------------------------------------------------------------------------------------------------------//
 
 //----------------------------------------------------------------------------------------------------------//
-void GraphicsDrawRectangleWidget(GraphicsRectangleWidget *rectangle){
+void GraphicsDrawRectangleBorder(GraphicsRectangleWidget *rectangle){
 	if(rectangle->borderWidth != 0){
 		// border top
 		GraphicsDrawRectangle(
@@ -42,6 +42,9 @@ void GraphicsDrawRectangleWidget(GraphicsRectangleWidget *rectangle){
 		    rectangle->borderColor
 		);
 	}
+}
+void GraphicsDrawRectangleWidget(GraphicsRectangleWidget *rectangle){
+	GraphicsDrawRectangleBorder(rectangle);
 	GraphicsDrawRectangle(
 		rectangle->x + rectangle->borderWidth,
 		rectangle->y + rectangle->borderWidth,

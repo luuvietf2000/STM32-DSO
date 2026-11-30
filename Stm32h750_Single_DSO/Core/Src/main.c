@@ -668,7 +668,7 @@ void UiControllerCallback(void *argument)
 	    .padding = 10,
 	    .selectorControlStyle = {
 	        .width = 70,
-	        .height = 200,
+	        .height = 150,
 	        .borderColor = 0xFF,
 	        .borderWidth = 5,
 	        .fontPixel = 3,
@@ -681,8 +681,8 @@ void UiControllerCallback(void *argument)
 	            .color = 0x0000FF
 	        },
 	        .background = 0xFFFFFF,
-	        .borderHighlightColor = 0xF0F0,
-	        .textColor = 0x0000,
+	        .borderHighlightColor = 0xF0F0F0,
+	        .textColor = 0x00FF00,
 	        .paddingLeftRight = 10,
 			.paddingTopBottom = 10
 	    },
@@ -693,6 +693,27 @@ void UiControllerCallback(void *argument)
 	    .selectedIndex = 0
 	};
 	GraphicsDrawDigitSectorWidget(&digitSectorWidget);
+	GraphicsDigitSectorDecrement(&digitSectorWidget);
+	GraphicsDigitSectorNext(&digitSectorWidget);
+	GraphicsDigitSectorDecrement(&digitSectorWidget);
+	GraphicsDigitSectorDecrement(&digitSectorWidget);
+	GraphicsDigitSectorNext(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	GraphicsDigitSectorIncrement(&digitSectorWidget);
+	/*
+	GraphicsDigitSectorNext(&digitSectorWidget);
+	GraphicsDigitSectorPevious(&digitSectorWidget);
+	GraphicsDigitSectorNext(&digitSectorWidget);
+	GraphicsDigitSectorPevious(&digitSectorWidget);
+	GraphicsDigitSectorNext(&digitSectorWidget);
+	*/
 	for (;;) {
   		UiControllerMsgRead(UiControllerTaskHandle, UI_CONTROLLER_TASK_TIME_FOREVER);
 	}

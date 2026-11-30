@@ -34,6 +34,12 @@ static void GraphicsSetDma2dOutputSwapByte(GraphicsDma2dOutputSwapByte state){
         CLEAR_BIT(graphicsDma2d->Instance->OPFCCR, DMA2D_OPFCCR_SB);
 }
 
+uint32_t GraphicsMathPow(uint32_t base, uint32_t exponent){
+    uint32_t result = 1U;
+    for(uint32_t i = 0; i < exponent; i++)
+        result *= base;
+    return result;
+}
 
 static uint32_t GraphicsConvertRgb565(uint32_t color){
 	uint32_t red = color & GRAPHICS_RGB888_RED;

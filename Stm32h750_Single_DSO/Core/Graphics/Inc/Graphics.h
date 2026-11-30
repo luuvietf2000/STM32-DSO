@@ -81,6 +81,7 @@ void GraphicsTransfer(uint8_t *data, uint32_t dataSize, uint32_t transferCount);
 void GraphicsDma2dSetOffsetPixel(uint32_t size);
 void GraphicsDma2dFillModeStart(uint32_t height, uint32_t width, uint8_t *address, uint32_t color);
 void GraphicsSetManualClutBg(uint32_t *color, uint32_t size);
+uint32_t GraphicsMathPow(uint32_t base, uint32_t exponent);
 void GraphicsSetMode(GraphicsDma2dMode mode);
 void GraphicsDrawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t color);
 void GraphicsConvertColors(uint32_t foreground, uint32_t background, uint8_t *bitMask, uint8_t *destination, uint32_t width, uint32_t height);
