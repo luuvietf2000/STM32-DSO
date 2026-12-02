@@ -62,8 +62,18 @@ void MX_SPI1_Init(void);
 #define CH1_GPIO_Port GPIOC
 #define ST7789_DC_Pin GPIO_PIN_2
 #define ST7789_DC_GPIO_Port GPIOA
+#define ST7789_CS_Pin GPIO_PIN_4
+#define ST7789_CS_GPIO_Port GPIOA
+#define ST7789_CLK_Pin GPIO_PIN_5
+#define ST7789_CLK_GPIO_Port GPIOA
 #define ST7789_RESET_Pin GPIO_PIN_6
 #define ST7789_RESET_GPIO_Port GPIOA
+#define ST7789_MOSI_Pin GPIO_PIN_7
+#define ST7789_MOSI_GPIO_Port GPIOA
+#define VRX_Pin GPIO_PIN_5
+#define VRX_GPIO_Port GPIOC
+#define VRY_Pin GPIO_PIN_0
+#define VRY_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

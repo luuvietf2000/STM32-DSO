@@ -20,10 +20,10 @@ static void DsoCoreSendAcquisittionCopyBufferRequest(uint16_t *ptr, uint16_t siz
 void DsoCoreHandle(DsoCoreMsg *msg){
 	switch(msg->type){
 		case DSO_CORE_MSG_ADC_START:
-			DsoCoreAdcStart();
+			//DsoCoreAdcStart();
 			break;
 		case DSO_CORE_MSG_ADC_STOP:
-			DsoCoreAdcStop();
+			//DsoCoreAdcStop();
 			break;
 		case DSO_CORE_MSG_UPDATE_UI:
 			DsoCoreUpdateUi();
@@ -35,10 +35,10 @@ void DsoCoreHandle(DsoCoreMsg *msg){
 }
 
 void DsoCoreInit(){
-	AcquisittionSetupCallback(DsoCoreSendAcquisittionCopyBufferRequest);
+	//AcquisittionSetupCallback(DsoCoreSendAcquisittionCopyBufferRequest);
 	UiControllerPushMainScreenInitMsg(&statusBarConfig, &measurementBarConfig);
-	TimerSetUpdateMainScreenCallback(DsoCoreUpdateUiSignal);
-	TimerUpdateMainScreenStart();
+	//TimerSetUpdateMainScreenCallback(DsoCoreUpdateUiSignal);
+	//TimerUpdateMainScreenStart();
 	DsoCoreAdcStart();
 }
 
@@ -62,13 +62,13 @@ static void DsoCoreUpdateUi(){
 }
 
 static void DsoCoreAdcStart(){
-	AcquisittionStart();
+	//AcquisittionStart();
 	TimerTriggerAdcStart();
 }
 
 static void DsoCoreAdcStop(){
 	TimerTriggerAdcStop();
-	AcquisittionStop();
+	//AcquisittionStop();
 }
 
 static void DsoCoreUpdateUiSignal(TIM_HandleTypeDef *htim){

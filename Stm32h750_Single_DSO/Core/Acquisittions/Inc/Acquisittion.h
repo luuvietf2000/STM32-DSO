@@ -4,9 +4,15 @@
 #include "stdint.h"
 #include "stm32h7xx_hal.h"
 //---------------------------------------------------------------------------//
-void AcquisittionInit(ADC_HandleTypeDef *_adc);
-HAL_StatusTypeDef AcquisittionStart();
-void AcquisittionStop();
-void AcquisittionSetupCallback(void (*functionCallback)(uint16_t *ptr, uint16_t size));
+void SignalSamplerInit(ADC_HandleTypeDef *_adc);
+void SignalSamplerSetupCallback(void (*functionCallback)(uint16_t *ptr, uint32_t size));
+HAL_StatusTypeDef SignalSamplerStart();
+void SignalSamplerStop();
+//-------------------------------------------------//
+void JoystickSamplerInit(ADC_HandleTypeDef *_adc);
+void JoystickSamplerSetupCallback(void (*functionCallback)(uint8_t *ptr, uint16_t size));
+HAL_StatusTypeDef JoystickSamplerStart();
+void JoystickSamplerStop();
+//---------------------------------------------------------------------------//
 
 #endif /* ACQUISITTIONS_INC_ACQUISITTION_H_ */
