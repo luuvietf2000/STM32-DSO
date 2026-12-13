@@ -12,27 +12,27 @@
 //----------------------------------------------------------------------------------------------------------//
 typedef struct{
 	GraphicsPoint *points;
-	uint32_t pointCount;
-	uint32_t pointDisplay;
+	uint16_t pointCount;
+	uint16_t pointDisplay;
 	uint32_t pointColor;
 } GraphicsWaveformPoints;
 
 typedef struct{
-	uint32_t x;
-	uint32_t y;
-	uint32_t width;
-	uint32_t height;
+	uint16_t x;
+	uint16_t y;
+	uint16_t width;
+	uint16_t height;
 	uint32_t background;
-	uint32_t divisionXLine;
-	uint32_t divisionYLine;
+	uint16_t divisionXLine;
+	uint16_t divisionYLine;
 	uint32_t divisionLineColor;
-	uint32_t borderWidth;
+	uint16_t borderWidth;
 	uint32_t borderColor;
 	GraphicsWaveformPoints *pointLines;
 } GraphicsWaveformWidget;
 //----------------------------------------------------------------------------------------------------------//
-void GraphicsWaveformUpdate(GraphicsWaveformWidget *waveform, GraphicsPoint *new, uint32_t size);
-void GraphicsWaveformSetParameter(GraphicsWaveformWidget *waveform, uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t background, uint32_t divisionXLine, uint32_t divisionYLine, uint32_t divisionLineColor, uint32_t borderWidth, uint32_t borderColor);
+void GraphicsWaveformUpdate(GraphicsWaveformWidget *waveform, GraphicsPoint *new, uint16_t size);
+void GraphicsWaveformSetParameter(GraphicsWaveformWidget *waveform, uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t background, uint16_t divisionXLine, uint16_t divisionYLine, uint32_t divisionLineColor, uint16_t borderWidth, uint32_t borderColor);
 void GraphicsDrawWaveformWidget(GraphicsWaveformWidget *waveform);
-void GraphicsWaveformPushPoint(GraphicsWaveformWidget *waveform, GraphicsPoint *points, uint32_t size);
+void GraphicsWaveformPushPoint(GraphicsWaveformWidget *waveform, GraphicsPoint *points, uint16_t size);
 #endif /* GRAPHICS_INC_GRAPHICSWAVEFORMWIDGET_H_ */

@@ -24,7 +24,6 @@
 /* USER CODE BEGIN Includes */
 #include "St7789.h"
 #include "St7789Task.h"
-#include "UiDisplayBridge.h"
 #include "MainScreen.h"
 #include "stdio.h"
 #include "DsoCoreTask.h"
@@ -124,6 +123,7 @@ void KeyBoardTaskCallBack(void *argument);
 static void St7789DriverSetup(St7789Config *config);
 static void AcquisittionSetup();
 static void TimerSetup();
+static void GraphicsConnectSt7789();
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -199,6 +199,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_TIMERS */
 	/* start timers, add new ones, ... */
+  TimerSetup();
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
@@ -796,6 +797,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : JOYSTICK_SW_Pin */
+  GPIO_InitStruct.Pin = JOYSTICK_SW_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(JOYSTICK_SW_GPIO_Port, &GPIO_InitStruct);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
@@ -820,6 +827,12 @@ static void TimerSetup(){
 	TimerUpdateUiInit(&htim1);
 	TimerTriggerAdcInit(&htim2);
 	TimerTriggerJoystickInit(&htim4);
+}
+
+static void GraphicsConnectSt7789(){
+	GraphicsSetAreaCallback(St7789SetAreaMsgParameter);
+	GraphicsSetTransferCallback(St7789TransferDataMsgParameter);
+	GraphicsSetMemoryAllocCallback(St7789DmaMemoryAlloc);
 }
 /* USER CODE END 4 */
 
@@ -859,7 +872,7 @@ void UiControllerCallback(void *argument)
 	        },
 	        .background = 0xFFFFFF,
 	        .borderHighlightColor = 0xF0F0F0,
-	        .textColor = 0x00FF00,
+	        .textColor = 0x0000F0,
 	        .paddingLeftRight = 10,
 			.paddingTopBottom = 10
 	    },
@@ -929,11 +942,9 @@ void St7789DriverCallback(void *argument)
   /* USER CODE BEGIN St7789DriverCallback */
 	/* Infinite loop */
 	St7789DriverSetup(&tft7789);
-	St7789Msg *msg;
+	GraphicsConnectSt7789();
 	for (;;) {
-		St7789ReadyQueuePop(&msg, ST7789_TIMEOUT_FOREVER);
-		St7789TaskHandle(msg);
-		St7789FreeQueuePush(msg, ST7789_TIMEOUT_FOREVER);
+		St7789ReadMsg(St7789TaskHandle, ST7789_TIMEOUT_FOREVER);
 	}
   /* USER CODE END St7789DriverCallback */
 }
@@ -949,9 +960,9 @@ void KeyBoardTaskCallBack(void *argument)
 {
   /* USER CODE BEGIN KeyBoardTaskCallBack */
   /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
+	ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+  for(;;){
+	  xKeyBoardTaskHandle();
   }
   /* USER CODE END KeyBoardTaskCallBack */
 }

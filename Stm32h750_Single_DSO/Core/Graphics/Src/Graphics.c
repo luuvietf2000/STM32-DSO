@@ -22,17 +22,106 @@ uint8_t graphicsBuffer[GRAPHICS_BUFFER_SIZE];
 static DMA2D_HandleTypeDef *graphicsDma2d;
 static StaticSemaphore_t semaphoreBuffer;
 static SemaphoreHandle_t graphicsSemaphore;
+
+static uint32_t indexAlloc;
+static void (*setAreaCallback) (uint16_t columnStart, uint16_t columnEnd, uint16_t rowStart, uint16_t rowEnd);
+static uint8_t* (*getPointerMemoryCallback) (uint32_t preferredSize, uint32_t fallbackSize, uint32_t *index, uint32_t *size);
+static void (*transferCallback) (uint8_t *data, uint32_t dataSize, uint32_t index, uint32_t transferCount);
 //----------------------------------------------------------------------------------------------------------//
+
+/**
+ * @brief Registers the display area configuration callback.
+ *
+ * @param callback Pointer to the display area configuration callback.
+ */
+void GraphicsSetAreaCallback(void (*callback)(uint16_t columnStart, uint16_t columnEnd, uint16_t rowStart, uint16_t rowEnd)){
+    setAreaCallback = callback;
+}
+
+/**
+ * @brief Registers the memory allocation callback.
+ *
+ * @param callback Pointer to the memory allocation callback.
+ */
+void GraphicsSetMemoryAllocCallback(uint8_t *(*callback)(uint32_t preferredSize, uint32_t fallbackSize, uint32_t *index, uint32_t *size)){
+    getPointerMemoryCallback = callback;
+}
+
+/**
+ * @brief Registers the data transfer callback.
+ *
+ * @param callback Pointer to the data transfer callback.
+ */
+void GraphicsSetTransferCallback(void (*callback)(uint8_t *data, uint32_t dataSize, uint32_t index, uint32_t transferCount)){
+    transferCallback = callback;
+}
+
+/**
+ * @brief Requests the display area configuration through the registered callback.
+ *
+ * @param columnStart Starting column of the display area.
+ * @param columnEnd Ending column of the display area.
+ * @param rowStart Starting row of the display area.
+ * @param rowEnd Ending row of the display area.
+ */
+
+void GraphicsSetAreaRequest(uint16_t columnStart, uint16_t columnEnd, uint16_t rowStart, uint16_t rowEnd){
+	setAreaCallback(columnStart, columnEnd, rowStart, rowEnd);
+}
+
+/**
+ * @brief Gets a memory buffer through the registered allocation callback.
+ *
+ * @param data Pointer to the allocated memory buffer.
+ * @param preferredSize Preferred buffer size in bytes.
+ * @param fallbackSize Fallback buffer size in bytes.
+ *
+ * @return Actual allocated buffer size in bytes.
+ */
+
+uint32_t GraphicsGetPointerMemory(uint8_t **data, uint32_t preferredSize, uint32_t fallbackSize){
+	uint32_t size;
+	*data = getPointerMemoryCallback(preferredSize, fallbackSize, &indexAlloc, &size);
+	return size;
+}
+
+/**
+ * @brief Transfers data to the display through the registered callback.
+ *
+ * @param data Pointer to the data buffer.
+ * @param dataSize Size of the data to transfer in bytes.
+ * @param transferCount Number of transfer operations.
+ */
+
+void GraphicsTransfer(uint8_t *data, uint32_t dataSize, uint32_t transferCount){
+	transferCallback(data, dataSize, indexAlloc, transferCount);
+}
+
+/**
+ * @brief Sets the DMA2D output offset in pixels.
+ */
+
 void GraphicsDma2dSetOffsetPixel(uint32_t size){
 	CLEAR_BIT(graphicsDma2d->Instance->CR, DMA2D_CR_LOM);
 	MODIFY_REG(graphicsDma2d->Instance->OOR, DMA2D_OOR_LO, size);
 }
+
+/**
+ * @brief Enables or disables byte swapping for DMA2D output.
+ *
+ * @param state Output byte swap configuration.
+ */
+
 static void GraphicsSetDma2dOutputSwapByte(GraphicsDma2dOutputSwapByte state){
     if(state == GRAPHICS_DMA2D_OUTPUT_SWAP_BYTE_ENABLE)
         SET_BIT(graphicsDma2d->Instance->OPFCCR, DMA2D_OPFCCR_SB);
     else
         CLEAR_BIT(graphicsDma2d->Instance->OPFCCR, DMA2D_OPFCCR_SB);
 }
+
+/**
+ * @brief Calculates the power of a base raised to an exponent.
+ */
 
 uint32_t GraphicsMathPow(uint32_t base, uint32_t exponent){
     uint32_t result = 1U;
@@ -41,6 +130,10 @@ uint32_t GraphicsMathPow(uint32_t base, uint32_t exponent){
     return result;
 }
 
+/**
+ * @brief Converts RGB888 color to RGB565 format and swaps the output bytes.
+ */
+
 static uint32_t GraphicsConvertRgb565(uint32_t color){
 	uint32_t red = color & GRAPHICS_RGB888_RED;
 	uint32_t green = color & GRAPHICS_RGB888_GREEN;
@@ -48,7 +141,12 @@ static uint32_t GraphicsConvertRgb565(uint32_t color){
     uint16_t rgb565 = GRAPHICS_CONVERT_COLOR(red, green, blue);
 	return GRAPHICS_SWAP_BYTE(rgb565);
 }
-void GraphicsDma2dFillModeStart(uint32_t height, uint32_t width, uint8_t *address, uint32_t color){
+
+/**
+ * @brief Starts DMA2D color fill mode for the specified output area.
+ */
+
+void GraphicsDma2dFillModeStart(uint16_t height, uint16_t width, uint8_t *address, uint32_t color){
 	  MODIFY_REG(graphicsDma2d->Instance->NLR, (DMA2D_NLR_NL | DMA2D_NLR_PL), (height | (width << DMA2D_NLR_PL_Pos)));
 	  WRITE_REG(graphicsDma2d->Instance->OMAR, (uint32_t) address);
 	  WRITE_REG(
@@ -60,12 +158,22 @@ void GraphicsDma2dFillModeStart(uint32_t height, uint32_t width, uint8_t *addres
 	GraphicsSleepTask();
 }
 
+/**
+ * @brief Loads color entries into the DMA2D background CLUT.
+ */
+
 void GraphicsSetManualClutBg(uint32_t *color, uint32_t size){
     volatile uint32_t *clut = (volatile uint32_t *)graphicsDma2d->Instance->BGCLUT;
     for (uint32_t i = 0; i < size; i++){
         clut[i] = color[i];
     }
 }
+
+/**
+ * @brief Configures the DMA2D operating mode.
+ *
+ * @param mode DMA2D mode selection.
+ */
 
 void GraphicsSetMode(GraphicsDma2dMode mode){
 	switch(mode){
@@ -83,7 +191,17 @@ void GraphicsSetMode(GraphicsDma2dMode mode){
 	}
 }
 
-void GraphicsDrawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t color){
+/**
+ * @brief Draws a filled rectangle with the specified color.
+ *
+ * @param x X-coordinate of the rectangle.
+ * @param y Y-coordinate of the rectangle.
+ * @param width Rectangle width in pixels.
+ * @param height Rectangle height in pixels.
+ * @param color Rectangle fill color.
+ */
+
+void GraphicsDrawRectangle(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color){
 	GraphicsSetMode(GRAPHICS_DMA2D_MODE_FILL_COLOR);
 	GraphicsSetAreaRequest(
 		x,
@@ -100,6 +218,11 @@ void GraphicsDrawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t heig
 	GraphicsTransfer(data, size, transferCount);
 }
 
+/**
+ * @brief Configures DMA2D in register-to-memory (R2M) fill mode.
+ *
+ * @note Sets the output color format to RGB565 and disables byte swapping.
+ */
 
 static void GraphicsSetDma2dModeFill(){
 	graphicsDma2d->Init.Mode = DMA2D_R2M;
@@ -111,6 +234,14 @@ static void GraphicsSetDma2dModeFill(){
 	MODIFY_REG(graphicsDma2d->Instance->OOR, DMA2D_OOR_LO, 0);
 }
 
+/**
+ * @brief Configures DMA2D in blending mode with background.
+ *
+ * @param mode Foreground CLUT configuration mode.
+ *
+ * @note Sets the output color format to RGB565 and enables byte swapping.
+ */
+
 static void GraphicsSetDma2dModeBlendBg(GraphicsDma2dClutMode mode){
 	graphicsDma2d->Init.Mode = DMA2D_M2M_BLEND_BG;
 	GraphicsSetDma2dOutputSwapByte(GRAPHICS_DMA2D_OUTPUT_SWAP_BYTE_ENABLE);
@@ -120,8 +251,22 @@ static void GraphicsSetDma2dModeBlendBg(GraphicsDma2dClutMode mode){
 	MODIFY_REG(graphicsDma2d->Instance->FGOR, DMA2D_FGOR_LO, 0);
 }
 
-void GraphicsSetAlignment(GraphicsAlignment alignment, uint32_t columnParent, uint32_t rowParent, uint32_t columnChild, uint32_t rowChild, uint32_t xSet, uint32_t ySet, uint32_t *xDisplay, uint32_t *yDisplay){
-	uint32_t x, y;
+/**
+ * @brief Calculates the child position based on the specified alignment.
+ *
+ * @param alignment Alignment configuration.
+ * @param columnParent Parent width in pixels.
+ * @param rowParent Parent height in pixels.
+ * @param columnChild Child width in pixels.
+ * @param rowChild Child height in pixels.
+ * @param xSet Horizontal offset.
+ * @param ySet Vertical offset.
+ * @param xDisplay Pointer to the calculated X-coordinate.
+ * @param yDisplay Pointer to the calculated Y-coordinate.
+ */
+
+void GraphicsSetAlignment(GraphicsAlignment alignment, uint16_t columnParent, uint16_t rowParent, uint16_t columnChild, uint16_t rowChild, uint16_t xSet, uint16_t ySet, uint16_t *xDisplay, uint16_t *yDisplay){
+	uint16_t x, y;
 	switch (alignment) {
 		case GRAPHICS_ALIGNMENT_TOP_LEFT:
 			x = GRAPHICS_LEFT(columnParent, columnChild);
@@ -168,6 +313,17 @@ void GraphicsSetAlignment(GraphicsAlignment alignment, uint32_t columnParent, ui
 	*yDisplay = y + ySet;
 }
 
+/**
+ * @brief Converts a bitmask into pixel data using foreground and background colors.
+ *
+ * @param foreground Foreground color.
+ * @param background Background color.
+ * @param bitMask Pointer to the input bitmask buffer.
+ * @param destination Pointer to the output pixel buffer.
+ * @param width Number of pixels per row.
+ * @param height Number of rows.
+ */
+
 void GraphicsConvertColors(uint32_t foreground, uint32_t background, uint8_t *bitMask, uint8_t *destination, uint32_t width, uint32_t height){
 	WRITE_REG(graphicsDma2d->Instance->FGCOLR, foreground);
 	WRITE_REG(graphicsDma2d->Instance->BGCOLR, background);
@@ -179,11 +335,23 @@ void GraphicsConvertColors(uint32_t foreground, uint32_t background, uint8_t *bi
 	GraphicsSleepTask();
 }
 
+/**
+ * @brief Initializes the graphics module with the DMA2D handle and semaphore.
+ *
+ * @param dma2d Pointer to the DMA2D handle.
+ */
+
 void GraphicsInit(DMA2D_HandleTypeDef *dma2d){
 	graphicsDma2d = dma2d;
 	graphicsSemaphore = xSemaphoreCreateBinaryStatic(&semaphoreBuffer);
 	graphicsDma2d->XferCpltCallback = Dma2dTransferCompleteCallback;
 }
+
+/**
+ * @brief Handles the DMA2D transfer complete interrupt and notifies the waiting task.
+ *
+ * @param ptr Pointer to the DMA2D handle that triggered the callback.
+ */
 
 static void Dma2dTransferCompleteCallback(DMA2D_HandleTypeDef *ptr){
 	if(graphicsDma2d == ptr){
@@ -192,6 +360,10 @@ static void Dma2dTransferCompleteCallback(DMA2D_HandleTypeDef *ptr){
 		portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 	}
 }
+
+/**
+ * @brief Blocks the calling task until the DMA2D transfer is complete.
+ */
 
 static void GraphicsSleepTask(){
 	xSemaphoreTake(graphicsSemaphore, portMAX_DELAY);

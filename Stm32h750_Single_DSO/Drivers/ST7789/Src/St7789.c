@@ -13,6 +13,17 @@ static SemaphoreHandle_t semaphore;
 static void St7789SetAddress(uint8_t cmd, uint16_t start, uint16_t end);
 static HAL_StatusTypeDef St7789WriteCommand(uint8_t command);
 //-----------------------------------------------------------------------------------------------------//
+
+/**
+ * @brief Sets the start and end addresses for the specified display axis.
+ *
+ * @param cmd ST7789 address command (column or row).
+ * @param start Starting address.
+ * @param end Ending address.
+ *
+ * @note Address parameters are transmitted in big-endian byte order.
+ */
+
 static void St7789SetAddress(uint8_t cmd, uint16_t start, uint16_t end){
 	const uint8_t mask = 0xFF;
 	const uint8_t shift = 0x08;
@@ -32,6 +43,13 @@ static void St7789SetAddress(uint8_t cmd, uint16_t start, uint16_t end){
 	#endif
 }
 
+/**
+ * @brief Transmits a command to the ST7789 controller via SPI.
+ *
+ * @param command Command byte to transmit.
+ *
+ * @return HAL status of the SPI transmission.
+ */
 
 static HAL_StatusTypeDef St7789WriteCommand(uint8_t command){
 	ST7789_PIN_LOW(config.dc);
@@ -39,6 +57,17 @@ static HAL_StatusTypeDef St7789WriteCommand(uint8_t command){
 	ST7789_PIN_HIGH(config.dc);
 	return result;
 }
+
+/**
+ * @brief Transmits data to the ST7789 controller using SPI DMA.
+ *
+ * @param data Pointer to the data buffer.
+ * @param size Number of bytes to transmit.
+ *
+ * @return HAL status of the SPI DMA transmission.
+ *
+ * @note Blocks the calling task until the DMA transfer is complete.
+ */
 
 HAL_StatusTypeDef St7789WriteData(uint8_t *data, uint32_t size){
 	HAL_StatusTypeDef result = HAL_SPI_Transmit_DMA(config.spi, data, size);
@@ -49,6 +78,14 @@ HAL_StatusTypeDef St7789WriteData(uint8_t *data, uint32_t size){
 	return result;
 }
 
+/**
+ * @brief Handles the SPI transmission complete interrupt and notifies the waiting task.
+ *
+ * @param hspi Pointer to the SPI handle that triggered the callback.
+ *
+ * @note Releases the semaphore to unblock the task waiting for DMA completion.
+ */
+
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi){
 	if(hspi == config.spi){
 		BaseType_t xHigherPriorityTaskWoken = pdFALSE;
@@ -57,6 +94,10 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi){
 	}
 }
 
+/**
+ * @brief Resets the ST7789 controller using the hardware reset pin.
+ */
+
 void St7789RstHardware(){
 	ST7789_PIN_LOW(config.rst);
 	HAL_Delay(ST7789_RST_HARDWARE_TIME);
@@ -64,10 +105,23 @@ void St7789RstHardware(){
 	HAL_Delay(ST7789_RST_HARDWARE_TIME);
 }
 
+/**
+ * @brief Resets the ST7789 controller using the software reset command.
+ */
+
 void St7789RstSoftware(){
 	St7789WriteCommand(ST7789_CMD_SWRESET);
 	HAL_Delay(ST7789_RST_SOFTWARE_TIME);
 }
+
+/**
+ * @brief Configures the ST7789 interface pixel format.
+ *
+ * @param control Color format for the control interface.
+ * @param rgb Color format for the RGB interface.
+ *
+ * @note Combines both color format settings into the COLMOD register.
+ */
 
 void St7789SetInterfacePixelFormat(St7789ControlInterfaceColorFormat control, St7789RgbInterfaceColorFormat rgb){
 	uint8_t parameter = 0;
@@ -82,6 +136,14 @@ void St7789SetInterfacePixelFormat(St7789ControlInterfaceColorFormat control, St
 	#endif
 }
 
+/**
+ * @brief Enables or disables the ST7789 sleep mode.
+ *
+ * @param mode Sleep mode selection (sleep in or sleep out).
+ *
+ * @note Waits for the specified delay after sending the sleep command.
+ */
+
 void St7789SetSleepMode(St7789SleepMode mode){
 	switch(mode){
 		case ST7789_SLEEP_MODE_IN:
@@ -93,6 +155,17 @@ void St7789SetSleepMode(St7789SleepMode mode){
 	}
 	HAL_Delay(ST7789_SLEEP_MODE_DELAY_TIME);
 }
+
+/**
+ * @brief Initializes the ST7789 display controller.
+ *
+ * @param _config Pointer to the ST7789 configuration structure.
+ *
+ * @note Creates the SPI DMA synchronization semaphore and applies
+ *       the display configuration.
+ * @note Performs hardware reset and configures the pixel format,
+ *       sleep mode, memory access control, and display operation mode.
+ */
 
 void St7789Init(St7789Config *_config){
 	semaphore = xSemaphoreCreateBinaryStatic(&semaphoreBuffer);
@@ -112,8 +185,14 @@ void St7789Init(St7789Config *_config){
 	St7789WriteCommand(ST7789_CMD_NORON);
 
 	St7789WriteCommand(St7789_CMD_DISON);
-
 }
+
+/**
+ * @brief Configures the ST7789 memory data access control and display orientation.
+ *
+ * @note Adjusts the display dimensions according to the configured rotation.
+ * @note Sets the memory access control register (MADCTL).
+ */
 
 void St7789SetMemoryDataAccessControl(){
 	// color format: RGB
@@ -139,17 +218,48 @@ void St7789SetMemoryDataAccessControl(){
 	#endif
 }
 
+/**
+ * @brief Sets the column address range for the ST7789 display.
+ *
+ * @param start Starting column address.
+ * @param end Ending column address (exclusive).
+ */
+
 void St7789SetColumnAddress(uint16_t start, uint16_t end){
 	St7789SetAddress(ST7789_CMD_CASET, start, end - ST7789_PIXEL);
 }
+
+
+/**
+ * @brief Sets the row address range for the ST7789 display.
+ *
+ * @param start Starting row address.
+ * @param end Ending row address (exclusive).
+ */
 
 void St7789SetRowAddress(uint16_t start, uint16_t end){
 	St7789SetAddress(ST7789_CMD_RASET, start, end - ST7789_PIXEL);
 }
 
+/**
+ * @brief Starts transferring pixel data to the ST7789 display memory.
+ *
+ * @note Sends the RAMWR command to the display controller.
+ */
+
 void St7789RequestStartTransferData(){
 	St7789WriteCommand(ST7789_CMD_RAMWR);
 }
+
+/**
+ * @brief Converts RGB color components into 18-bit color format.
+ *
+ * @param ptr Pointer to the destination buffer.
+ * @param rgb Pointer to the source RGB color structure.
+ * @param shift Pointer to the bit shift value applied to each color component.
+ *
+ * @note Each 8-bit RGB component is converted to 6-bit color depth.
+ */
 
 void St7789ConvertFor18bit(uint8_t *ptr, St7789RgbColor *rgb, const uint8_t *shift){
 	for(St7789ColorDeffault i = 0; i < ST7789_COLOR_DEFFAULT_SIZE_BYTE; i++){
@@ -157,6 +267,16 @@ void St7789ConvertFor18bit(uint8_t *ptr, St7789RgbColor *rgb, const uint8_t *shi
 		*(ptr + i) = color;
 	}
 }
+
+/**
+ * @brief Converts RGB color components into 16-bit RGB565 format.
+ *
+ * @param ptr Pointer to the destination buffer.
+ * @param rgb Pointer to the source RGB color structure.
+ *
+ * @note Converts the 8-bit RGB components into 5-bit red, 6-bit green,
+ *       and 5-bit blue components, then packs them into two bytes.
+ */
 
 void St7789ConvertFor16bit(uint8_t *ptr, St7789RgbColor *rgb){
 	uint8_t greenAfterConvert = ST7789_CONVERT_8BIT_TO_NBIT(ST7789_6_BIT_COLOR, rgb->color[ST7789_GREEN_COLOR_DEFFAULT]);

@@ -106,15 +106,15 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef* hadc)
     PC5     ------> ADC2_INP8
     PB0     ------> ADC2_INP9
     */
-    GPIO_InitStruct.Pin = VRX_Pin;
+    GPIO_InitStruct.Pin = JOYSTICK_VRX_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(VRX_GPIO_Port, &GPIO_InitStruct);
+    HAL_GPIO_Init(JOYSTICK_VRX_GPIO_Port, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = VRY_Pin;
+    GPIO_InitStruct.Pin = JOYSTICK_VRY_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(VRY_GPIO_Port, &GPIO_InitStruct);
+    HAL_GPIO_Init(JOYSTICK_VRY_GPIO_Port, &GPIO_InitStruct);
 
     /* ADC2 DMA Init */
     /* ADC2 Init */
@@ -211,9 +211,9 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* hadc)
     PC5     ------> ADC2_INP8
     PB0     ------> ADC2_INP9
     */
-    HAL_GPIO_DeInit(VRX_GPIO_Port, VRX_Pin);
+    HAL_GPIO_DeInit(JOYSTICK_VRX_GPIO_Port, JOYSTICK_VRX_Pin);
 
-    HAL_GPIO_DeInit(VRY_GPIO_Port, VRY_Pin);
+    HAL_GPIO_DeInit(JOYSTICK_VRY_GPIO_Port, JOYSTICK_VRY_Pin);
 
     /* ADC2 DMA DeInit */
     HAL_DMA_DeInit(hadc->DMA_Handle);

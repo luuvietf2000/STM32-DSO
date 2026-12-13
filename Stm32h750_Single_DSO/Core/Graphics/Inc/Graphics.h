@@ -25,8 +25,6 @@
 #define GRAPHICS_RGB888_RED_COLOR_MASK														0xFF0000
 #define GRAPHICS_RGB888_GREEN_COLOR_MASK													0x00FF00
 #define GRAPHICS_RGB888_BLUE_COLOR_MASK														0x0000FF
-#define GRAPHICS_ALIGN_TO_4(x)																(x % 4 == 0 ? x : x + GRAPHICS_PIXEL_PER_BYTE)
-#define GRAPHICS_CEIL_UP(size, up)															(size % up == 0 ? 0 : 1)
 #define GRAPHICS_ONE_PIXEL																	1
 //----------------------------------------------------------------------------------------------------------//
 typedef enum
@@ -73,20 +71,23 @@ typedef struct{
 } GraphicsPoint;
 
 //----------------------------------------------------------------------------------------------------------//
-extern void GraphicsSetRowRequest(uint16_t rowStart, uint16_t rowEnd);
-extern void GraphicsSetAreaRequest(uint16_t columnStart, uint16_t columnEnd, uint16_t rowStart, uint16_t rowEnd);
-extern uint32_t GraphicsGetPointerMemory(uint8_t **data, uint32_t preferredSize, uint32_t faillbackSize);
+void GraphicsSetTransferCallback(void (*callback)(uint8_t *data, uint32_t dataSize, uint32_t index, uint32_t transferCount));
+void GraphicsSetMemoryAllocCallback(uint8_t *(*callback)(uint32_t preferredSize, uint32_t fallbackSize, uint32_t *index, uint32_t *size));
+void GraphicsSetAreaCallback(void (*callback)(uint16_t columnStart, uint16_t columnEnd, uint16_t rowStart, uint16_t rowEnd));
+//------------------------------------------------------------------------------------//
+void GraphicsSetAreaRequest(uint16_t columnStart, uint16_t columnEnd, uint16_t rowStart, uint16_t rowEnd);
+uint32_t GraphicsGetPointerMemory(uint8_t **data, uint32_t preferredSize, uint32_t faillbackSize);
 void GraphicsTransfer(uint8_t *data, uint32_t dataSize, uint32_t transferCount);
 //------------------------------------------------------------------------------------//
 void GraphicsDma2dSetOffsetPixel(uint32_t size);
-void GraphicsDma2dFillModeStart(uint32_t height, uint32_t width, uint8_t *address, uint32_t color);
+void GraphicsDma2dFillModeStart(uint16_t height, uint16_t width, uint8_t *address, uint32_t color);
 void GraphicsSetManualClutBg(uint32_t *color, uint32_t size);
 uint32_t GraphicsMathPow(uint32_t base, uint32_t exponent);
 void GraphicsSetMode(GraphicsDma2dMode mode);
-void GraphicsDrawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t color);
+void GraphicsDrawRectangle(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color);
 void GraphicsConvertColors(uint32_t foreground, uint32_t background, uint8_t *bitMask, uint8_t *destination, uint32_t width, uint32_t height);
 void GraphicsInit(DMA2D_HandleTypeDef *dma2d);
 void GraphicsFillColor(uint32_t color, uint8_t *address, uint32_t size);
-void GraphicsSetAlignment(GraphicsAlignment alignment, uint32_t columnParent, uint32_t rowParent, uint32_t columnChild, uint32_t rowChild, uint32_t xSet, uint32_t ySet, uint32_t *xDisplay, uint32_t *yDisplay);
+void GraphicsSetAlignment(GraphicsAlignment alignment, uint16_t columnParent, uint16_t rowParent, uint16_t columnChild, uint16_t rowChild, uint16_t xSet, uint16_t ySet, uint16_t *xDisplay, uint16_t *yDisplay);
 //----------------------------------------------------------------------------------------------------------//
 #endif /* GRAPHICS_INC_GRAPHICS_H_ */

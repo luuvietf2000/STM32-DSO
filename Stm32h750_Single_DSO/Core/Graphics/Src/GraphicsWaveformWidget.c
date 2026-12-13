@@ -2,17 +2,26 @@
 #include "GraphicsRectangleWidget.h"
 #include "Graphics.h"
 //----------------------------------------------------------------------------------------------------------//
-static void GraphicsWaveformAddPoint(GraphicsWaveformWidget *waveform, uint32_t x, uint32_t contentX, uint32_t contentY, uint32_t start, uint32_t end);
-static void GraphicsWaveformUpdatePoint(GraphicsWaveformWidget *waveform, GraphicsPoint *new, GraphicsPoint *old, uint32_t contentX, uint32_t contentY, uint32_t x);
+static void GraphicsWaveformAddPoint(GraphicsWaveformWidget *waveform, uint16_t x, uint16_t contentX, uint16_t contentY, uint16_t start, uint16_t end);
+static void GraphicsWaveformUpdatePoint(GraphicsWaveformWidget *waveform, GraphicsPoint *new, GraphicsPoint *old, uint16_t contentX, uint16_t contentY, uint16_t x);
 static void GraphicWaveformDrawBackground(GraphicsWaveformWidget *waveform);
-static void GraphicsWaveformCaculatorContentSize(GraphicsWaveformWidget *waveform, uint32_t *contentX, uint32_t *contentWidth, uint32_t *contentY, uint32_t *contentHeight);
+static void GraphicsWaveformCaculatorContentSize(GraphicsWaveformWidget *waveform, uint16_t *contentX, uint16_t *contentWidth, uint16_t *contentY, uint16_t *contentHeight);
 static void GraphicsWaveformDrawDivisionYLine(GraphicsWaveformWidget *waveform, uint32_t contentX, uint32_t contentWidth, uint32_t contentY, uint32_t contentHeight);
 static void GraphicsWaveformDrawDivisionXLine(GraphicsWaveformWidget *waveform, uint32_t contentX, uint32_t contentWidth, uint32_t contentY, uint32_t contentHeight);
 //----------------------------------------------------------------------------------------------------------//
 
+/**
+ * @brief Draws the waveform widget background and grid divisions.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ *
+ * @note Draws the horizontal and vertical division lines if enabled.
+ * @note Resets the displayed point count after drawing.
+ */
+
 void GraphicsDrawWaveformWidget(GraphicsWaveformWidget *waveform){
 	GraphicWaveformDrawBackground(waveform);
-	uint32_t contentX, contentY, contentWidth, contentHeight;
+	uint16_t contentX, contentY, contentWidth, contentHeight;
 	GraphicsSetMode(GRAPHICS_DMA2D_MODE_FILL_COLOR);
 	GraphicsWaveformCaculatorContentSize(waveform, &contentX, &contentWidth, &contentY, &contentHeight);
 	if(waveform->divisionXLine != 0){
@@ -26,12 +35,36 @@ void GraphicsDrawWaveformWidget(GraphicsWaveformWidget *waveform){
 	waveform->pointLines->pointDisplay = 0;
 }
 
-static void GraphicsWaveformCaculatorContentSize(GraphicsWaveformWidget *waveform, uint32_t *contentX, uint32_t *contentWidth, uint32_t *contentY, uint32_t *contentHeight){
+/**
+ * @brief Calculates the position and dimensions of the waveform content area.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param contentX Pointer to the calculated content X coordinate.
+ * @param contentWidth Pointer to the calculated content width.
+ * @param contentY Pointer to the calculated content Y coordinate.
+ * @param contentHeight Pointer to the calculated content height.
+ *
+ * @note Adjusts the content area based on the configured border width.
+ */
+
+static void GraphicsWaveformCaculatorContentSize(GraphicsWaveformWidget *waveform, uint16_t *contentX, uint16_t *contentWidth, uint16_t *contentY, uint16_t *contentHeight){
 	*contentX = GRAPHICS_WAVEFORM_CONTENT_POS(waveform->x, waveform->borderWidth);
 	*contentY = GRAPHICS_WAVEFORM_CONTENT_POS(waveform->y, waveform->borderWidth);
 	*contentWidth = GRAPHICS_WAVEFORM_CONTENT_SIZE(waveform->width, waveform->borderWidth);
 	*contentHeight = GRAPHICS_WAVEFORM_CONTENT_SIZE(waveform->height, waveform->borderWidth);
 }
+
+/**
+ * @brief Draws the horizontal division lines across the waveform content area.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param contentX X coordinate of the waveform content area.
+ * @param contentWidth Width of the waveform content area.
+ * @param contentY Y coordinate of the waveform content area.
+ * @param contentHeight Height of the waveform content area.
+ *
+ * @note Draws division lines at the configured vertical interval.
+ */
 
 static void GraphicsWaveformDrawDivisionYLine(GraphicsWaveformWidget *waveform, uint32_t contentX, uint32_t contentWidth, uint32_t contentY, uint32_t contentHeight){
 	GraphicsRectangleWidget rec;
@@ -54,6 +87,19 @@ static void GraphicsWaveformDrawDivisionYLine(GraphicsWaveformWidget *waveform, 
 		GraphicsDrawRectangleWidget(&rec);
 	}
 }
+
+/**
+ * @brief Draws the vertical division lines across the waveform content area.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param contentX X coordinate of the waveform content area.
+ * @param contentWidth Width of the waveform content area.
+ * @param contentY Y coordinate of the waveform content area.
+ * @param contentHeight Height of the waveform content area.
+ *
+ * @note Draws division lines at the configured horizontal interval.
+ */
+
 static void GraphicsWaveformDrawDivisionXLine(GraphicsWaveformWidget *waveform, uint32_t contentX, uint32_t contentWidth, uint32_t contentY, uint32_t contentHeight){
 	GraphicsRectangleWidget rec;
 	uint32_t column, lines;
@@ -76,6 +122,14 @@ static void GraphicsWaveformDrawDivisionXLine(GraphicsWaveformWidget *waveform, 
 	}
 }
 
+/**
+ * @brief Draws the waveform widget background and border.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ *
+ * @note Uses the configured position, dimensions, background color, and border parameters.
+ */
+
 static void GraphicWaveformDrawBackground(GraphicsWaveformWidget *waveform){
 	GraphicsRectangleWidget rec;
 	GraphicsRectangleSetParameter(
@@ -91,7 +145,20 @@ static void GraphicWaveformDrawBackground(GraphicsWaveformWidget *waveform){
 	GraphicsDrawRectangleWidget(&rec);
 }
 
-static void GraphicsWaveformAddPoint(GraphicsWaveformWidget *waveform, uint32_t x, uint32_t contentX, uint32_t contentY, uint32_t start, uint32_t end){
+/**
+ * @brief Draws a waveform point line and stores its vertical range.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param x Horizontal offset of the point within the content area.
+ * @param contentX X coordinate of the waveform content area.
+ * @param contentY Y coordinate of the waveform content area.
+ * @param start Starting vertical offset of the point line.
+ * @param end Ending vertical offset of the point line.
+ *
+ * @note Draws the point line using the configured point color and stores its start and end positions.
+ */
+
+static void GraphicsWaveformAddPoint(GraphicsWaveformWidget *waveform, uint16_t x, uint16_t contentX, uint16_t contentY, uint16_t start, uint16_t end){
     GraphicsRectangleWidget rec;
     GraphicsRectangleSetParameter(
         &rec,
@@ -109,8 +176,19 @@ static void GraphicsWaveformAddPoint(GraphicsWaveformWidget *waveform, uint32_t 
     point->end = end;
 }
 
-void GraphicsWaveformUpdate(GraphicsWaveformWidget *waveform, GraphicsPoint *new, uint32_t size){
-	uint32_t contentX, contentY, contentWidth, contentHeight;
+/**
+ * @brief Updates the waveform display with a new set of points.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param new Pointer to the new waveform point data.
+ * @param size Number of points to update.
+ *
+ * @note Updates existing point lines or draws new ones as needed.
+ * @note Limits the update size to the configured point count and updates the displayed point count.
+ */
+
+void GraphicsWaveformUpdate(GraphicsWaveformWidget *waveform, GraphicsPoint *new, uint16_t size){
+	uint16_t contentX, contentY, contentWidth, contentHeight;
 	GraphicsWaveformCaculatorContentSize(waveform, &contentX, &contentWidth, &contentY, &contentHeight);
 	GraphicsPoint *ptr = waveform->pointLines->points;
 	size = GRAPHICS_GET_MIN(size, waveform->pointLines->pointCount);
@@ -133,8 +211,20 @@ void GraphicsWaveformUpdate(GraphicsWaveformWidget *waveform, GraphicsPoint *new
 	waveform->pointLines->pointDisplay = size;
 }
 
-void GraphicsWaveformPushPoint(GraphicsWaveformWidget *waveform, GraphicsPoint *points, uint32_t size){
-	uint32_t contentX, contentY, contentWidth, contentHeight;
+/**
+ * @brief Appends new points to the waveform display, shifting existing points when full.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param points Pointer to the new waveform point data.
+ * @param size Number of points to push.
+ *
+ * @note Draws new points while display capacity remains available.
+ * @note When the display is full, shifts existing points and redraws the waveform with the new data.
+ * @note Does nothing if the input size is zero or exceeds the configured point count.
+ */
+
+void GraphicsWaveformPushPoint(GraphicsWaveformWidget *waveform, GraphicsPoint *points, uint16_t size){
+	uint16_t contentX, contentY, contentWidth, contentHeight;
 	GraphicsWaveformCaculatorContentSize(waveform, &contentX, &contentWidth, &contentY, &contentHeight);
 	if(size == 0 || size > waveform->pointLines->pointCount)
 		return;
@@ -183,7 +273,21 @@ void GraphicsWaveformPushPoint(GraphicsWaveformWidget *waveform, GraphicsPoint *
 	}
 }
 
-static void GraphicsWaveformUpdatePoint(GraphicsWaveformWidget *waveform, GraphicsPoint *new, GraphicsPoint *old, uint32_t contentX, uint32_t contentY, uint32_t x){\
+/**
+ * @brief Updates a waveform point by redrawing the affected display area.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param new Pointer to the new waveform point data.
+ * @param old Pointer to the previous waveform point data.
+ * @param contentX X coordinate of the waveform content area.
+ * @param contentY Y coordinate of the waveform content area.
+ * @param x Horizontal index of the point within the waveform.
+ *
+ * @note Draws the union of the old and new point regions, fills the area according to the division lines,
+ *       then draws the new point region.
+ */
+
+static void GraphicsWaveformUpdatePoint(GraphicsWaveformWidget *waveform, GraphicsPoint *new, GraphicsPoint *old, uint16_t contentX, uint16_t contentY, uint16_t x){
 	uint32_t yStart = GRAPHICS_GET_MIN(new->start, old->start);
 	uint32_t yEnd = GRAPHICS_GET_MAX(new->end, old->end);
 	uint8_t *data = NULL;
@@ -218,19 +322,23 @@ static void GraphicsWaveformUpdatePoint(GraphicsWaveformWidget *waveform, Graphi
 	GraphicsTransfer(data, prefecrredSize, GRAPHICS_WAVEFORM_POINT_LINE_SIZE);
 }
 
-void GraphicsWaveformSetParameter(
-    GraphicsWaveformWidget *waveform,
-    uint32_t x,
-    uint32_t y,
-    uint32_t width,
-    uint32_t height,
-    uint32_t background,
-    uint32_t divisionXLine,
-    uint32_t divisionYLine,
-    uint32_t divisionLineColor,
-    uint32_t borderWidth,
-    uint32_t borderColor)
-{
+/**
+ * @brief Sets the position, dimensions, and display parameters of the waveform widget.
+ *
+ * @param waveform Pointer to the waveform widget configuration.
+ * @param x X coordinate of the widget.
+ * @param y Y coordinate of the widget.
+ * @param width Width of the widget.
+ * @param height Height of the widget.
+ * @param background Background color.
+ * @param divisionXLine Horizontal spacing between vertical division lines.
+ * @param divisionYLine Vertical spacing between horizontal division lines.
+ * @param divisionLineColor Color of the division lines.
+ * @param borderWidth Width of the widget border.
+ * @param borderColor Color of the widget border.
+ */
+
+void GraphicsWaveformSetParameter(GraphicsWaveformWidget *waveform, uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t background, uint16_t divisionXLine, uint16_t divisionYLine, uint32_t divisionLineColor, uint16_t borderWidth, uint32_t borderColor){
     waveform->x = x;
     waveform->y = y;
     waveform->width = width;

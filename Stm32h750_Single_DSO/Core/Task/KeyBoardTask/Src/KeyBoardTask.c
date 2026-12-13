@@ -11,10 +11,11 @@ static uint8_t joystickSampleCount = 0;
 static KeyBoardInputState joystickDirectionOld = KEY_BOARD_VR_NONE;
 
 static KeyBoardSwitchConfig switchConfig[KEY_BOARD_SWITCH_LENGTH];
+static void (*KeyBoardKeyEventCallback) (KeyBoardInputState key);
 //---------------------------------------------------------------------------//
 static void JoystickSampleHalfReadyCallback(uint8_t *ptr, uint16_t size);
-static void KeyBoardLockTask(uint32_t tick);
-static void KeyBoardUnlockTask();
+static void KeyBoardLock(uint32_t tick);
+static void KeyBoardUnlock();
 static void JoystickConvertToKeyState();
 static void JoystickConvertToSwitchState();
 static KeyBoardInputState JoystickConvertAxis(uint8_t value, uint32_t noneThreshold, uint32_t lowerThreshold, uint32_t highThreshold);
@@ -22,21 +23,25 @@ static KeyBoardInputState KeyBoardIsJoystickDiagonal(KeyBoardInputState one, Key
 static void KeyBoardHasPendingRequest(KeyBoardInputState key);
 //---------------------------------------------------------------------------//
 
-static void KeyBoardHasPendingRequest(KeyBoardInputState key){
+void KeyBoardSetKeyEventCallback(void (*callback) (KeyBoardInputState key)){
+	KeyBoardKeyEventCallback = callback;
+}
 
+static void KeyBoardHasPendingRequest(KeyBoardInputState key){
+	KeyBoardKeyEventCallback(key);
 }
 
 static void JoystickSampleHalfReadyCallback(uint8_t *ptr, uint16_t size){
 	joystickPtr = ptr;
 	joystickSize = size;
-	KeyBoardUnlockTask(KEY_BOARD_TIME_FOREVERT);
+	KeyBoardUnlock(KEY_BOARD_TIME_FOREVERT);
 }
 
-static void KeyBoardLockTask(uint32_t tick){
+static void KeyBoardLock(uint32_t tick){
 	xSemaphoreTake(semaphore, tick);
 }
 
-static void KeyBoardUnlockTask(){
+static void KeyBoardUnlock(){
 	xSemaphoreGive(semaphore);
 }
 
@@ -44,10 +49,11 @@ void KeyBoardInit(){
 	semaphore = xSemaphoreCreateBinaryStatic(&staticSemaphore);
 	//Register the callback for joystick sample processing.
 	JoystickSamplerSetupCallback(JoystickSampleHalfReadyCallback);
+	JoystickSamplerStart();
 }
 
 void xKeyBoardTaskHandle(){
-	KeyBoardLockTask(KEY_BOARD_TIME_FOREVERT);
+	KeyBoardLock(KEY_BOARD_TIME_FOREVERT);
 	JoystickConvertToKeyState();
 	JoystickConvertToSwitchState();
 }

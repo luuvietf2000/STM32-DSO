@@ -1,46 +1,48 @@
 #include "UiControllerTask.h"
 #include "UiControllerTaskWaveformQueue.h"
 #include "Benchmark.h"
+#include "KeyBoardTask.h"
+#include "Timer.h"
+
 //----------------------------------------------------------------------------------------------------------//
-static void UiControllerMainScreenInit(UiControllerMsg *msg);
-static void UiControllerWaveformDraw(UiControllerMsg *msg);
+static void (*keyBoardCallback)(KeyBoardInputState key);
+static void (*UpdateCallback)();
+//----------------------------------------------------------------------------------------------------------//
+static void UiControllerKeyBoardMsgQueueHandle(UiControllerMsg *msg);
+static void UiControllerUpdateMsgQueueHandle(UiControllerMsg *msg);
 //----------------------------------------------------------------------------------------------------------//
 void UiControllerTaskHandle(UiControllerMsg *msg){
 	switch(msg->type){
-		case UI_CONTROLLER_MSG_MAIN_SCREEN_INIT:
-			UiControllerMainScreenInit(msg);
+		case UI_CONTROLLER_MSG_KEYBOARD_CONTROL:
 			break;
-		case UI_CONTROLLER_MSG_WAVEFORM_DRAW:
-			UiControllerWaveformDraw(msg);
+		case UI_CONTROLLER_MSG_UPDATE:
 			break;
 		default:
 			break;
 	}
 }
 
-static void UiControllerWaveformDraw(UiControllerMsg *msg){
-	uint32_t start = DWT_GetTime();
-	WaveformUpdate(
-		msg->param.waveformParam.point,
-		msg->param.waveformParam.size
-	);
-	uint32_t end = DWT_GetTime();
-	volatile uint32_t us = DWT_GetElapsedUs(start, end);
-	MeasurementBarConfig measurementBarConfig = (MeasurementBarConfig){
-		msg->param.waveformParam.voltageMax,
-		msg->param.waveformParam.voltageMin
-	};
-	MeasurementBarRequestChanged(&measurementBarConfig);
-	UiControllerWaveformFreeQueuePush(
-		msg->param.waveformParam.point,
-		UI_CONTROLLER_TASK_WAVEFORM_QUEUE_TIME_FOREVER
-	);
+void UiControllerTaskInit(){
+	TimerSetUpdateUiCallback(UiControllerPushUpdateMsgIsrContext);
+	KeyBoardSetKeyEventCallback(UiControllerPushKeyBoardControlMsg);
 }
 
-static void UiControllerMainScreenInit(UiControllerMsg *msg){
-	MainScrrenInit(
-		&msg->param.mainScreenInitParam.statusBarConfig,
-		&msg->param.mainScreenInitParam.measurementBarConfig
-	);
+void UiControllerSetKeyBoardCallback(void (*callback)(KeyBoardInputState key)){
+	keyBoardCallback = callback;
+}
+
+void UiControllerUpdateCallback(void (*callback)()){
+	UpdateCallback = callback;
+}
+
+static void UiControllerKeyBoardMsgQueueHandle(UiControllerMsg *msg){
+	if(keyBoardCallback == NULL)
+		return;
+	keyBoardCallback(msg->param.keyBoardControlKey.key);
+}
+static void UiControllerUpdateMsgQueueHandle(UiControllerMsg *msg){
+	if(UpdateCallback == NULL)
+		return;
+	UpdateCallback();
 }
 

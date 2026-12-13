@@ -35,5 +35,5 @@ typedef struct{
 //---------------------------------------------------------------------------//
 void KeyBoardInit();
 void xKeyBoardTaskHandle();
-
+void KeyBoardSetKeyEventCallback(void (*callback) (KeyBoardInputState key));
 #endif /* TASK_KEYBOARDTASK_INC_KEYBOARDTASK_H_ */
