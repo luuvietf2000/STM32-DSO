@@ -2,6 +2,8 @@
 #include "string.h"
 #include "Graphics.h"
 #include "GraphicsTextWidget.h"
+#include "GraphicsTextMenuWidget.h"
+
 //----------------------------------------------------------------------------------------------------------//
 //----------------------------------------------------------------------------------------------------------//
 void TitleInit(char *content){
@@ -10,7 +12,7 @@ void TitleInit(char *content){
 	len = GRAPHICS_GET_MIN(len, TITLE_MENU_TEXT_LENGTH - 1);
 	memcpy(des, content, len);
 	des[len] = '\0';
-	GraphicsTextMenuDraw(&titleMenu);
+	GraphicsDrawTextWidget(&titleMenu);
 }
 
 void TitleUpdate(){
@@ -18,5 +20,5 @@ void TitleUpdate(){
 }
 
 static uint32_t TitleGetSizeAvailable(char *content){
-
+	return 0;
 }

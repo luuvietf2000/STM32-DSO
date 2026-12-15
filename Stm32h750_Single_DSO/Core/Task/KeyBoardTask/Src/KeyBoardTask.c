@@ -1,6 +1,7 @@
 #include "KeyBoardTask.h"
 #include "semphr.h"
 #include "Acquisittion.h"
+#include "Timer.h"
 //---------------------------------------------------------------------------//
 static StaticSemaphore_t staticSemaphore;
 static SemaphoreHandle_t semaphore;
@@ -15,7 +16,7 @@ static void (*KeyBoardKeyEventCallback) (KeyBoardInputState key);
 //---------------------------------------------------------------------------//
 static void JoystickSampleHalfReadyCallback(uint8_t *ptr, uint16_t size);
 static void KeyBoardLock(uint32_t tick);
-static void KeyBoardUnlock();
+static void KeyBoardUnlockFromIsr();
 static void JoystickConvertToKeyState();
 static void JoystickConvertToSwitchState();
 static KeyBoardInputState JoystickConvertAxis(uint8_t value, uint32_t noneThreshold, uint32_t lowerThreshold, uint32_t highThreshold);
@@ -28,21 +29,29 @@ void KeyBoardSetKeyEventCallback(void (*callback) (KeyBoardInputState key)){
 }
 
 static void KeyBoardHasPendingRequest(KeyBoardInputState key){
+	if(KeyBoardKeyEventCallback == NULL || key == KEY_BOARD_VR_NONE)
+		return;
 	KeyBoardKeyEventCallback(key);
 }
 
 static void JoystickSampleHalfReadyCallback(uint8_t *ptr, uint16_t size){
 	joystickPtr = ptr;
 	joystickSize = size;
-	KeyBoardUnlock(KEY_BOARD_TIME_FOREVERT);
+	KeyBoardUnlockFromIsr();
 }
 
 static void KeyBoardLock(uint32_t tick){
 	xSemaphoreTake(semaphore, tick);
 }
 
-static void KeyBoardUnlock(){
-	xSemaphoreGive(semaphore);
+static void KeyBoardUnlockFromIsr(){
+    BaseType_t higherPriorityTaskWoken = pdFALSE;
+    xSemaphoreGiveFromISR(
+        semaphore,
+        &higherPriorityTaskWoken
+    );
+
+    portYIELD_FROM_ISR(higherPriorityTaskWoken);
 }
 
 void KeyBoardInit(){
@@ -50,6 +59,7 @@ void KeyBoardInit(){
 	//Register the callback for joystick sample processing.
 	JoystickSamplerSetupCallback(JoystickSampleHalfReadyCallback);
 	JoystickSamplerStart();
+	TimerTriggerJoystickStart();
 }
 
 void xKeyBoardTaskHandle(){
@@ -96,6 +106,11 @@ static void JoystickConvertToKeyState(){
 			}
 		}
 	}
+}
+
+void KeyBoardAddSwitchConfig(KeyBoardSwitchConfig *config, uint16_t size){
+	for(uint16_t i = 0; i < size; i++)
+		switchConfig[i] = config[i];
 }
 
 static void JoystickConvertToSwitchState(){

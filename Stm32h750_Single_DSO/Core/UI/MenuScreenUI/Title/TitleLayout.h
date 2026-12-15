@@ -1,12 +1,13 @@
+#ifndef UI_MENUSCREENUI_TITLE_TITLELAYOUT_H_
+#define UI_MENUSCREENUI_TITLE_TITLELAYOUT_H_
+
 #include "MenuScreenLayout.h"
 #include "Graphics.h"
 #include "LayoutMacro.h"
 
-#ifndef UI_MENUSCREENUI_TITLE_TITLELAYOUT_H_
-#define UI_MENUSCREENUI_TITLE_TITLELAYOUT_H_
 //----------------------------------------------------------------------------------------------------------//
 #define MENU_TITLE_PADDING_LEFT_RIGHT																		3
-#define MENU_TITLE_PADDING_TOP_BOTTOM																		10
+#define MENU_TITLE_PADDING_TOP_BOTTOM																		4
 #define MENU_TITLE_TEXT_X																					LAYOUT_CACULATOR_POS_X(MENU_SCREEN_TITLE_X, MENU_TITLE_PADDING_LEFT_RIGHT)
 #define MENU_TITLE_TEXT_Y																					LAYOUT_CACULATOR_POS_X(MENU_SCREEN_TITLE_Y, MENU_TITLE_PADDING_TOP_BOTTOM)
 #define MENU_TITLE_TEXT_WIDTH																				LAYOUT_CACULATOR_SIZE(MENU_SCREEN_TITLE_WIDTH, MENU_TITLE_PADDING_LEFT_RIGHT)

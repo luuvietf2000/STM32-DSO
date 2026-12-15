@@ -41,6 +41,7 @@ typedef struct{
 	GraphicsMenuItemSelectionState selectionState;
 	uint16_t itemsDisplay;
 	GraphicsTextMenuItems items;
+	void (*onItemSelected) (uint16_t index);
 } GraphicsTextMenuWidget;
 //----------------------------------------------------------------------------------------------------------//
 void GraphicsTextMenuDraw(GraphicsTextMenuWidget *textMenuConfig);

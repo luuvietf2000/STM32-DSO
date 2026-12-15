@@ -4,8 +4,8 @@
 //---------------------------------------------------------------------------//
 #define KEY_BOARD_JOYSTICK_ADC_CENTER                  						128U
 #define KEY_BOARD_JOYSTICK_ADC_DEAD_ZONE               						32U
-#define KEY_BOARD_JOYSTICK_DIRECTION_CONFIRM_COUNT							20
-#define KEY_BOARD_SWITCH_CONFIRM_COUNT										4
+#define KEY_BOARD_JOYSTICK_DIRECTION_CONFIRM_COUNT							100
+#define KEY_BOARD_SWITCH_CONFIRM_COUNT										20
 #define KEY_BOARD_JOYSTICK_VRX_DIRECTION_RANK								0
 #define KEY_BOARD_JOYSTICK_VRY_DIRECTION_RANK								1
 #define KEY_BOARD_SWITCH_LENGTH												1

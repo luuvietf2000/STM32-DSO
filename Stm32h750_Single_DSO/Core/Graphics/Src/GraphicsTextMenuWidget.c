@@ -6,14 +6,18 @@
     (((height) - (2U * (padding)) - ((item) - 1U) * (spacing)) / (item))
 #define GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(height, spacing, selectedIndex, indexStart) \
     (((height) + (spacing)) * ((selectedIndex) - (indexStart)))
+#define GRAPHICS_TEXT_MENU_OFFSET(pixel, padding) \
+	(pixel + padding)
 //----------------------------------------------------------------------------------------------------------//
+void GraphicsTextMenuInvokeSelectedItemCallback(GraphicsTextMenuWidget *textMenuConfig);
 static void GraphicsTextMenuBackgroundDraw(GraphicsTextMenuWidget *textMenuConfig);
-static void GraphicsTextMenuDrawTextBase(GraphicsTextMenuWidget *textMenuConfig, uint32_t itemHeight);
+static void GraphicsTextMenuDrawTextBase(GraphicsTextMenuWidget *textMenuConfig);
 static uint32_t GraphicsTextMenuGetAvailableItemCount(GraphicsTextMenuWidget *textMenuConfig);
 static GraphicsTextMenuRenderState GraphicsTextMenuGetRenderState(GraphicsTextMenuWidget *textMenuConfig);
 static uint32_t GraphicsTextMenuSetLastSelectedColor(GraphicsTextMenuWidget *textMenuConfig, uint32_t index);
+static uint32_t GraphicsTextMenuGetItemHeight(GraphicsTextMenuWidget *textMenuConfig);
 static uint32_t GraphicsTextMenuSetBackGroundColor(GraphicsTextMenuWidget *textMenuConfig, uint32_t selectedIndex, uint32_t index);
-static void GraphicsTextMenuUpdate(GraphicsTextMenuWidget *textMenuConfig, uint32_t y, uint32_t selectedIndex, uint32_t indexStartOld, uint32_t indexStartNew, uint32_t indexEndNew);
+static void GraphicsTextMenuUpdate(GraphicsTextMenuWidget *textMenuConfig, uint32_t y, uint32_t selectedIndex, uint32_t indexStartOld, uint32_t indexStartNew, uint32_t indexEndNew, uint32_t itemHeight);
 //----------------------------------------------------------------------------------------------------------//
 
 /**
@@ -28,13 +32,26 @@ void GraphicsTextMenuDraw(GraphicsTextMenuWidget *textMenuConfig){
 	GraphicsTextMenuBackgroundDraw(textMenuConfig);
 	if(GraphicsTextMenuGetRenderState(textMenuConfig) == GRAPHICS_TEXT_MENU_ITEM_UNAVAILABLE)
 		return;
+	GraphicsTextMenuDrawTextBase(textMenuConfig);
+}
+
+/**
+ * @brief Calculate the height of each text menu item.
+ *
+ * @param textMenuConfig Pointer to the text menu configuration.
+ *
+ * @return Height of each menu item in pixels.
+ */
+
+static uint32_t GraphicsTextMenuGetItemHeight(GraphicsTextMenuWidget *textMenuConfig){
 	uint32_t itemHeight = GRAPHICS_TEXT_MENU_CALCULATOR_HEIGHT_ITEM(
 		textMenuConfig->height,
 		textMenuConfig->padding,
 		textMenuConfig->itemsDisplay,
 		textMenuConfig->spacing
 	);
-	GraphicsTextMenuDrawTextBase(textMenuConfig, itemHeight);
+	itemHeight = GRAPHICS_GET_MIN(itemHeight, textMenuConfig->textStyle.height);
+	return itemHeight;
 }
 
 /**
@@ -53,6 +70,12 @@ static uint32_t GraphicsTextMenuSetLastSelectedColor(GraphicsTextMenuWidget *tex
 	return textMenuConfig->textStyle.textColor;
 }
 
+void GraphicsTextMenuInvokeSelectedItemCallback(GraphicsTextMenuWidget *textMenuConfig){
+    if(textMenuConfig->onItemSelected == NULL)
+    	return;
+    textMenuConfig->onItemSelected(textMenuConfig->items.selectedIndex);
+}
+
 /**
  * @brief Updates the display to reflect the newly selected menu item.
  *
@@ -66,18 +89,22 @@ static uint32_t GraphicsTextMenuSetLastSelectedColor(GraphicsTextMenuWidget *tex
 void GraphicsTextMenuSelected(GraphicsTextMenuWidget *textMenuConfig){
     GraphicsTextMenuWidget *config = textMenuConfig;
     GraphicsTextMenuItems *items = &config->items;
-	if(items->lastSelectedIndex == items->selectedIndex)
+	if(textMenuConfig->selectionState == GRAPHICS_MENU_ITEM_SELECTED && items->lastSelectedIndex == items->selectedIndex)
 		return;
+	else{
+		GraphicsTextMenuInvokeSelectedItemCallback(textMenuConfig);
+	}
     char *content = NULL;
     GraphicsTextWidget *textStyle = &config->textStyle;
     GraphicsTextWidget textWidget = *textStyle;
+    uint32_t itemHeight = GraphicsTextMenuGetItemHeight(textMenuConfig);
     if(items->lastSelectedIndex >= items->indexStart && items->lastSelectedIndex < items->indexEnd){
-        textWidget.y = GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
-            textStyle->height,
-            config->spacing,
-            items->lastSelectedIndex,
-            items->indexStart
-        );
+        textWidget.y = textMenuConfig->y + GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
+												itemHeight,
+												config->spacing,
+												items->lastSelectedIndex,
+												items->indexStart
+											);
         content = (items->content + items->lastSelectedIndex)->text;
         textWidget.textColor = textStyle->textColor;
         GraphicsTextWidgetUpdateContent(&textWidget, content, content, config->background);
@@ -92,6 +119,7 @@ void GraphicsTextMenuSelected(GraphicsTextMenuWidget *textMenuConfig){
     textWidget.textColor = config->lastSelectedColor;
     content = (items->content + items->selectedIndex)->text;
     GraphicsTextWidgetUpdateContent(&textWidget, content, content, config->highlightColor);
+    GraphicsTextMenuInvokeSelectedItemCallback(textMenuConfig);
 }
 
 /**
@@ -115,19 +143,19 @@ static uint32_t GraphicsTextMenuSetBackGroundColor(GraphicsTextMenuWidget *textM
  * @brief Draws the base text items of the menu.
  *
  * @param textMenuConfig Pointer to the text menu widget configuration.
- * @param itemHeight Height of each menu item.
  *
  * @note Updates the visible item range based on the selection state.
  * @note Applies the text and background colors for each item before drawing.
  */
 
-static void GraphicsTextMenuDrawTextBase(GraphicsTextMenuWidget *textMenuConfig, uint32_t itemHeight){
+static void GraphicsTextMenuDrawTextBase(GraphicsTextMenuWidget *textMenuConfig){
     GraphicsTextMenuWidget *config = textMenuConfig;
     GraphicsTextMenuItems *items = &config->items;
     GraphicsTextWidget *textStyle = &config->textStyle;
     GraphicsTextWidget textWidget = *textStyle;
-    textWidget.height = itemHeight;
-    textWidget.y = 0;
+    textWidget.height = GraphicsTextMenuGetItemHeight(textMenuConfig);
+    textWidget.x = GRAPHICS_TEXT_MENU_OFFSET(textMenuConfig->x, textMenuConfig->padding);
+    textWidget.y = GRAPHICS_TEXT_MENU_OFFSET(textMenuConfig->y, textMenuConfig->padding);
     uint32_t itemsCount = GraphicsTextMenuGetAvailableItemCount(config);
     if(config->selectionState == GRAPHICS_MENU_ITEM_SELECTED){
         uint32_t indexStartLimit = items->size - itemsCount;
@@ -143,7 +171,7 @@ static void GraphicsTextMenuDrawTextBase(GraphicsTextMenuWidget *textMenuConfig,
         textWidget.textColor = GraphicsTextMenuSetLastSelectedColor(config, i);
         textWidget.background = GraphicsTextMenuSetBackGroundColor(config, items->selectedIndex, i);
         GraphicsDrawTextWidget(&textWidget);
-        textWidget.y += itemHeight + config->spacing;
+        textWidget.y += textWidget.height + config->spacing;
     }
 }
 
@@ -192,28 +220,28 @@ static uint32_t GraphicsTextMenuGetAvailableItemCount(GraphicsTextMenuWidget *te
 void GraphicsTextMenuPrevious(GraphicsTextMenuWidget *textMenuConfig){
     GraphicsTextMenuWidget *config = textMenuConfig;
     GraphicsTextMenuItems *infoItems = &config->items;
-    GraphicsTextWidget *textStyle = &config->textStyle;
     if(GraphicsTextMenuGetRenderState(config) == GRAPHICS_TEXT_MENU_ITEM_UNAVAILABLE)
         return;
-    uint32_t yOffset = 0;
+    uint32_t yOffset = GRAPHICS_TEXT_MENU_OFFSET(textMenuConfig->y, textMenuConfig->padding);
+	uint32_t itemHeight = GraphicsTextMenuGetItemHeight(textMenuConfig);
     if(infoItems->selectedIndex == 0){
         return;
     }
     if(infoItems->indexStart < infoItems->selectedIndex){
-        yOffset = GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
-            textStyle->height,
-            config->spacing,
-            infoItems->selectedIndex - 1,
-            infoItems->indexStart
-        );
-
+        yOffset += GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
+                itemHeight,
+                config->spacing,
+                infoItems->selectedIndex - 1,
+                infoItems->indexStart
+        	);
         GraphicsTextMenuUpdate(
             config,
             yOffset,
             infoItems->selectedIndex - 1,
             infoItems->selectedIndex - 1,
             infoItems->selectedIndex - 1,
-            infoItems->selectedIndex + 1
+            infoItems->selectedIndex + 1,
+			itemHeight
         );
         infoItems->selectedIndex--;
     } else{
@@ -223,7 +251,8 @@ void GraphicsTextMenuPrevious(GraphicsTextMenuWidget *textMenuConfig){
             infoItems->selectedIndex - 1,
             infoItems->indexStart,
             infoItems->indexStart - 1,
-            infoItems->indexEnd - 1
+            infoItems->indexEnd - 1,
+			itemHeight
         );
         infoItems->selectedIndex--;
         infoItems->indexStart--;
@@ -243,27 +272,28 @@ void GraphicsTextMenuPrevious(GraphicsTextMenuWidget *textMenuConfig){
 void GraphicsTextMenuNext(GraphicsTextMenuWidget *textMenuConfig){
     GraphicsTextMenuWidget *config = textMenuConfig;
     GraphicsTextMenuItems *infoItems = &config->items;
-    GraphicsTextWidget *textStyle = &config->textStyle;
     if(GraphicsTextMenuGetRenderState(config) == GRAPHICS_TEXT_MENU_ITEM_UNAVAILABLE)
         return;
-    uint32_t yOffset = 0;
+    uint32_t yOffset = GRAPHICS_TEXT_MENU_OFFSET(textMenuConfig->y, textMenuConfig->padding);
+	uint32_t itemHeight = GraphicsTextMenuGetItemHeight(textMenuConfig);
     if((infoItems->size - 1) == infoItems->selectedIndex){
         return;
     }
     if((infoItems->selectedIndex + 1) < infoItems->indexEnd){
-        yOffset = GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
-            textStyle->height,
-            config->spacing,
-            infoItems->selectedIndex,
-            infoItems->indexStart
-        );
+        yOffset += GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
+                itemHeight,
+                config->spacing,
+                infoItems->selectedIndex,
+                infoItems->indexStart
+            );
         GraphicsTextMenuUpdate(
             config,
             yOffset,
             infoItems->selectedIndex + 1,
             infoItems->selectedIndex,
             infoItems->selectedIndex,
-            infoItems->selectedIndex + 2
+            infoItems->selectedIndex + 2,
+			itemHeight
         );
         infoItems->selectedIndex++;
     } else{
@@ -273,7 +303,8 @@ void GraphicsTextMenuNext(GraphicsTextMenuWidget *textMenuConfig){
             infoItems->selectedIndex + 1,
             infoItems->indexStart,
             infoItems->indexStart + 1,
-            infoItems->indexEnd + 1
+            infoItems->indexEnd + 1,
+			itemHeight
         );
         infoItems->selectedIndex++;
         infoItems->indexStart++;
@@ -290,13 +321,18 @@ void GraphicsTextMenuNext(GraphicsTextMenuWidget *textMenuConfig){
  * @param indexStartOld Starting index of the previously displayed items.
  * @param indexStartNew Starting index of the newly displayed items.
  * @param indexEndNew Ending index of the newly displayed items.
+ * @param itemHeight Height of each menu item in pixels.
  *
  * @note Updates the text content, text color, and background color of each affected item.
  */
 
-static void GraphicsTextMenuUpdate(GraphicsTextMenuWidget *textMenuConfig, uint32_t y, uint32_t selectedIndex, uint32_t indexStartOld, uint32_t indexStartNew, uint32_t indexEndNew){
-	GraphicsTextWidget textWidget = textMenuConfig->textStyle;
+static void GraphicsTextMenuUpdate(GraphicsTextMenuWidget *textMenuConfig, uint32_t y, uint32_t selectedIndex, uint32_t indexStartOld, uint32_t indexStartNew, uint32_t indexEndNew, uint32_t itemHeight){
+    GraphicsTextMenuWidget *config = textMenuConfig;
+    GraphicsTextWidget *textStyle = &config->textStyle;
+	GraphicsTextWidget textWidget = *textStyle;
+	textWidget.x = GRAPHICS_TEXT_MENU_OFFSET(textMenuConfig->x, textMenuConfig->padding);
 	textWidget.y = y;
+	textWidget.height = itemHeight;
 	GraphicsTextMenuItem *itemStartOld = textMenuConfig->items.content + indexStartOld;
 	GraphicsTextMenuItem *itemStartNew = textMenuConfig->items.content + indexStartNew;
 	uint32_t highlight;
@@ -304,7 +340,7 @@ static void GraphicsTextMenuUpdate(GraphicsTextMenuWidget *textMenuConfig, uint3
 		highlight = GraphicsTextMenuSetBackGroundColor(textMenuConfig, selectedIndex, i);
 		textWidget.textColor = GraphicsTextMenuSetLastSelectedColor(textMenuConfig, i);
 		GraphicsTextWidgetUpdateContent(&textWidget, itemStartOld->text, itemStartNew->text, highlight);
-		textWidget.y += textMenuConfig->textStyle.height + textMenuConfig->spacing;
+		textWidget.y += itemHeight + textMenuConfig->spacing;
 		itemStartOld++;
 		itemStartNew++;
 	}

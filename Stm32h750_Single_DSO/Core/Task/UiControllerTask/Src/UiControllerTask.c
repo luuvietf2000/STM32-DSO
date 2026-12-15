@@ -5,44 +5,39 @@
 #include "Timer.h"
 
 //----------------------------------------------------------------------------------------------------------//
-static void (*keyBoardCallback)(KeyBoardInputState key);
-static void (*UpdateCallback)();
+static void (*eventCallback)(UiControllerEvent event);
 //----------------------------------------------------------------------------------------------------------//
-static void UiControllerKeyBoardMsgQueueHandle(UiControllerMsg *msg);
-static void UiControllerUpdateMsgQueueHandle(UiControllerMsg *msg);
+static void UiControllerInvokeEventCallback(UiControllerEvent event);
 //----------------------------------------------------------------------------------------------------------//
 void UiControllerTaskHandle(UiControllerMsg *msg){
 	switch(msg->type){
 		case UI_CONTROLLER_MSG_KEYBOARD_CONTROL:
+			UiControllerInvokeEventCallback((UiControllerEvent) msg->param.keyBoardControlKey.key);
 			break;
 		case UI_CONTROLLER_MSG_UPDATE:
+			UiControllerInvokeEventCallback(UI_CONTROLLER_EVENT_UPDATE);
 			break;
 		default:
 			break;
 	}
 }
 
+
 void UiControllerTaskInit(){
 	TimerSetUpdateUiCallback(UiControllerPushUpdateMsgIsrContext);
 	KeyBoardSetKeyEventCallback(UiControllerPushKeyBoardControlMsg);
+	UiControllerQueueInit();
 }
 
-void UiControllerSetKeyBoardCallback(void (*callback)(KeyBoardInputState key)){
-	keyBoardCallback = callback;
+
+void UiControllerSetEventCallback(void (*callback)(UiControllerEvent event)){
+	eventCallback = callback;
 }
 
-void UiControllerUpdateCallback(void (*callback)()){
-	UpdateCallback = callback;
-}
-
-static void UiControllerKeyBoardMsgQueueHandle(UiControllerMsg *msg){
-	if(keyBoardCallback == NULL)
+static void UiControllerInvokeEventCallback(UiControllerEvent event){
+	if(eventCallback == NULL)
 		return;
-	keyBoardCallback(msg->param.keyBoardControlKey.key);
+	eventCallback(event);
 }
-static void UiControllerUpdateMsgQueueHandle(UiControllerMsg *msg){
-	if(UpdateCallback == NULL)
-		return;
-	UpdateCallback();
-}
+
 

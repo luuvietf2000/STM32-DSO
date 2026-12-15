@@ -24,7 +24,6 @@
 /* USER CODE BEGIN Includes */
 #include "St7789.h"
 #include "St7789Task.h"
-#include "MainScreen.h"
 #include "stdio.h"
 #include "DsoCoreTask.h"
 #include "UiControllerTask.h"
@@ -32,8 +31,7 @@
 #include "MdmaCopy.h"
 #include "Acquisittion.h"
 #include "Benchmark.h"
-
-#include "GraphicsDigitSectorWidget.h"
+#include "Screen.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -124,6 +122,8 @@ static void St7789DriverSetup(St7789Config *config);
 static void AcquisittionSetup();
 static void TimerSetup();
 static void GraphicsConnectSt7789();
+static void KeyboardConnectUiController();
+static void KeyBoardSetup();
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -800,7 +800,7 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin : JOYSTICK_SW_Pin */
   GPIO_InitStruct.Pin = JOYSTICK_SW_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(JOYSTICK_SW_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
@@ -834,6 +834,27 @@ static void GraphicsConnectSt7789(){
 	GraphicsSetTransferCallback(St7789TransferDataMsgParameter);
 	GraphicsSetMemoryAllocCallback(St7789DmaMemoryAlloc);
 }
+
+static void KeyboardConnectUiController(){
+	KeyBoardSetKeyEventCallback(UiControllerPushKeyBoardControlMsg);
+}
+static void KeyboardSetupSwitch(){
+	KeyBoardSwitchConfig config[] = {
+	    {
+	        .key = KEY_BOARD_SWITCH_ENTER,
+	        .port = JOYSTICK_SW_GPIO_Port,
+	        .pin = JOYSTICK_SW_Pin,
+	        .pressDurationCount = 0,
+	        .state = KEY_BOARD_SWITCH_INACTIVE
+	    }
+	};
+	KeyBoardAddSwitchConfig(config, sizeof(config) / sizeof(config[0]));
+}
+static void KeyBoardSetup(){
+	KeyboardSetupSwitch();
+	KeyBoardInit();
+	KeyboardConnectUiController();
+}
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_UiControllerCallback */
@@ -848,62 +869,7 @@ void UiControllerCallback(void *argument)
   /* USER CODE BEGIN 5 */
 	/* Infinite loop */
 	GraphicsInit(&hdma2d);
-	static GraphicsDigitSectorWidget digitSectorWidget = {
-	    .x = 0,
-	    .y = 0,
-	    .width = 320,
-	    .height = 240,
-	    .background = 0x00,
-	    .itemsDisplay = 3,
-	    .padding = 10,
-	    .selectorControlStyle = {
-	        .width = 70,
-	        .height = 150,
-	        .borderColor = 0xFF,
-	        .borderWidth = 5,
-	        .fontPixel = 3,
-	        .increment = {
-	            .size = 4,
-	            .color = 0xFF0000
-	        },
-	        .decrement = {
-	            .size = 4,
-	            .color = 0x0000FF
-	        },
-	        .background = 0xFFFFFF,
-	        .borderHighlightColor = 0xF0F0F0,
-	        .textColor = 0x0000F0,
-	        .paddingLeftRight = 10,
-			.paddingTopBottom = 10
-	    },
-	    .value = 1234,
-	    .maxValue = 6000,
-	    .minValue = 1,
-	    .spacing = 5,
-	    .selectedIndex = 0
-	};
-	GraphicsDrawDigitSectorWidget(&digitSectorWidget);
-	GraphicsDigitSectorDecrement(&digitSectorWidget);
-	GraphicsDigitSectorNext(&digitSectorWidget);
-	GraphicsDigitSectorDecrement(&digitSectorWidget);
-	GraphicsDigitSectorDecrement(&digitSectorWidget);
-	GraphicsDigitSectorNext(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	GraphicsDigitSectorIncrement(&digitSectorWidget);
-	/*
-	GraphicsDigitSectorNext(&digitSectorWidget);
-	GraphicsDigitSectorPevious(&digitSectorWidget);
-	GraphicsDigitSectorNext(&digitSectorWidget);
-	GraphicsDigitSectorPevious(&digitSectorWidget);
-	GraphicsDigitSectorNext(&digitSectorWidget);
-	*/
+	ScreentInit();
 	for (;;) {
   		UiControllerMsgRead(UiControllerTaskHandle, UI_CONTROLLER_TASK_TIME_FOREVER);
 	}
@@ -960,7 +926,7 @@ void KeyBoardTaskCallBack(void *argument)
 {
   /* USER CODE BEGIN KeyBoardTaskCallBack */
   /* Infinite loop */
-	ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+	KeyBoardSetup();
   for(;;){
 	  xKeyBoardTaskHandle();
   }

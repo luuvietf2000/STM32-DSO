@@ -10,8 +10,11 @@ GraphicsTextWidget titleMenu = {
 	.height = MENU_TITLE_TEXT_HEGHT,
 	.alignment = MENU_TITLE_ALIGNMENT,
 	.content = content,
+	.bufferSize = TITLE_MENU_TEXT_LENGTH,
+	.bufferSide = GRAPHICS_TEXT_WIDGET_BUFFER_SIDE_RAM,
 	.textColor = MENU_TITLE_TEXT_COLOR,
 	.background = MENU_TITLE_TEXT_BACKGROUND,
-	.textColor = MENU_TITLE_FONT_PIXEL
+	.textColor = MENU_TITLE_TEXT_COLOR,
+	.fontPixel = MENU_TITLE_FONT_PIXEL
 };
 //----------------------------------------------------------------------------------------------------------//
