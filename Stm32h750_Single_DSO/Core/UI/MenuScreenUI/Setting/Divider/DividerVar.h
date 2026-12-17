@@ -1,6 +1,6 @@
 #ifndef UI_MENUSCREENUI_DIVIDER_DIVIDERVAR_H_
 #define UI_MENUSCREENUI_DIVIDER_DIVIDERVAR_H_
 
-#include "DividerLayout.h"
+#include <Setting/Divider/DividerLayout.h>
 
 #endif /* UI_MENUSCREENUI_DIVIDER_DIVIDERVAR_H_ */

@@ -2,9 +2,9 @@
 #define UI_SCREEN_H_
 
 //----------------------------------------------------------------------------------------------------------//
-#define SCREEN_TITLE_CONTENT_DEFFAULT																"Settings"
+
 //----------------------------------------------------------------------------------------------------------//
-void ScreenControllerSetCallback(void (*callback)(UiControllerEvent key));
-void ScreentInit();
+void ScreenInit();
+void ScreenShow();
 
 #endif /* UI_SCREEN_H_ */

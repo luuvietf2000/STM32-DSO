@@ -91,13 +91,16 @@ void GraphicsTextMenuSelected(GraphicsTextMenuWidget *textMenuConfig){
     GraphicsTextMenuItems *items = &config->items;
 	if(textMenuConfig->selectionState == GRAPHICS_MENU_ITEM_SELECTED && items->lastSelectedIndex == items->selectedIndex)
 		return;
-	else{
+	else if(textMenuConfig->selectionState == GRAPHICS_MENU_ITEM_UNSELECTED){
 		GraphicsTextMenuInvokeSelectedItemCallback(textMenuConfig);
+		return;
 	}
     char *content = NULL;
     GraphicsTextWidget *textStyle = &config->textStyle;
     GraphicsTextWidget textWidget = *textStyle;
     uint32_t itemHeight = GraphicsTextMenuGetItemHeight(textMenuConfig);
+    textWidget.x = GRAPHICS_TEXT_MENU_OFFSET(textMenuConfig->x, textMenuConfig->padding);
+	textWidget.height = itemHeight;
     if(items->lastSelectedIndex >= items->indexStart && items->lastSelectedIndex < items->indexEnd){
         textWidget.y = textMenuConfig->y + GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
 												itemHeight,
@@ -105,17 +108,19 @@ void GraphicsTextMenuSelected(GraphicsTextMenuWidget *textMenuConfig){
 												items->lastSelectedIndex,
 												items->indexStart
 											);
+        textWidget.y = GRAPHICS_TEXT_MENU_OFFSET(textWidget.y, textMenuConfig->padding);
         content = (items->content + items->lastSelectedIndex)->text;
         textWidget.textColor = textStyle->textColor;
         GraphicsTextWidgetUpdateContent(&textWidget, content, content, config->background);
     }
     items->lastSelectedIndex = items->selectedIndex;
-    textWidget.y = GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
-        textStyle->height,
+    textWidget.y = textMenuConfig->y + GRAPHICS_TEXT_MENU_SELECTED_Y_OFFSET(
+        itemHeight,
         config->spacing,
         items->selectedIndex,
         items->indexStart
     );
+    textWidget.y = GRAPHICS_TEXT_MENU_OFFSET(textWidget.y, textMenuConfig->padding);
     textWidget.textColor = config->lastSelectedColor;
     content = (items->content + items->selectedIndex)->text;
     GraphicsTextWidgetUpdateContent(&textWidget, content, content, config->highlightColor);

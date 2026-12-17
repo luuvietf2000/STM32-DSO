@@ -1,4 +1,4 @@
-#include "DividerVar.h"
+#include <Setting/Divider/DividerVar.h>
 #include "GraphicsRectangleWidget.h"
 
 //----------------------------------------------------------------------------------------------------------//

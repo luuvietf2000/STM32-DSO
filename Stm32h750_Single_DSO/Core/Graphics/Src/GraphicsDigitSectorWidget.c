@@ -24,6 +24,12 @@ static void GraphicsDrawDigitSectorBase(GraphicsDigitSectorWidget *digitSectorWi
 static void GraphicsDigitSelectorCalculateItemLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint32_t x, uint32_t y, uint32_t widthItems, uint32_t heightItems, uint32_t *widthItem, uint16_t *widthText, uint16_t *xSet, uint16_t *ySet, uint16_t *heightItem);
 static void GraphicsDigitSelectorCalculateLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint32_t *x, uint32_t *y,  uint32_t *widthItems,uint32_t *heightItems);
 //----------------------------------------------------------------------------------------------------------//
+void GraphicsExitDigitSector(GraphicsDigitSectorWidget *digitSectorWidget){
+	if(digitSectorWidget->onExitCallback == NULL)
+		return;
+	digitSectorWidget->onExitCallback(digitSectorWidget->value);
+}
+
 void GraphicsDrawDigitSectorWidget(GraphicsDigitSectorWidget *digitSectorWidget){
 	GraphicsDigitSectorDrawBackground(digitSectorWidget);
 	GraphicsDrawDigitSectorBase(digitSectorWidget);

@@ -1,10 +1,9 @@
-#include "Title.h"
+#include <Setting/Title/Title.h>
 #include "string.h"
 #include "Graphics.h"
 #include "GraphicsTextWidget.h"
 #include "GraphicsTextMenuWidget.h"
 
-//----------------------------------------------------------------------------------------------------------//
 //----------------------------------------------------------------------------------------------------------//
 void TitleInit(char *content){
 	uint32_t len = strlen(content);
@@ -15,10 +14,6 @@ void TitleInit(char *content){
 	GraphicsDrawTextWidget(&titleMenu);
 }
 
-void TitleUpdate(){
-
-}
-
-static uint32_t TitleGetSizeAvailable(char *content){
-	return 0;
+void TitleUpdate(char *content){
+	GraphicsTextWidgetSetText(&titleMenu, content);
 }

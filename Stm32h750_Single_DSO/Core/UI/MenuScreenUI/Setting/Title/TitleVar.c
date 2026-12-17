@@ -1,4 +1,4 @@
-#include "TitleVar.h"
+#include <Setting/Title/TitleVar.h>
 
 //----------------------------------------------------------------------------------------------------------//
 static char content[TITLE_MENU_TEXT_LENGTH];

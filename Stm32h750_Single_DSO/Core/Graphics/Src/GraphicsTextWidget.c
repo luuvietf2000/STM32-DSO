@@ -163,10 +163,10 @@ static void GraphicsRenderTextContent(GraphicsTextWidget *text, char *content, u
  */
 
 void GraphicsTextWidgetSetText(GraphicsTextWidget *text, char *content){
-	GraphicsTextWidgetUpdateContent(text, text->content, content, text->background);
 	if(text->bufferSide != GRAPHICS_TEXT_WIDGET_BUFFER_SIDE_RAM)
 		return;
-	uint16_t len = strlen(text->content);
+	GraphicsTextWidgetUpdateContent(text, text->content, content, text->background);
+	uint16_t len = strlen(content);
 	len = GRAPHICS_GET_MIN(len, text->bufferSize - 1);
 	memcpy(text->content, content, len);
 	text->content[len + 1] = '\0';

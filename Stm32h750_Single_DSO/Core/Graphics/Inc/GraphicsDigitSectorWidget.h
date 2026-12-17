@@ -38,8 +38,10 @@ typedef struct{
 	uint32_t minValue;
 	uint16_t spacing;
 	uint16_t selectedIndex;
+    void (*onExitCallback)(uint32_t value);
 } GraphicsDigitSectorWidget;
 //----------------------------------------------------------------------------------------------------------//
+void GraphicsExitDigitSector(GraphicsDigitSectorWidget *digitSectorWidget);
 void GraphicsDrawDigitSectorWidget(GraphicsDigitSectorWidget *digitSectorWidget);
 void GraphicsDigitSectorPevious(GraphicsDigitSectorWidget *digitSectorWidget);
 void GraphicsDigitSectorNext(GraphicsDigitSectorWidget *digitSectorWidget);

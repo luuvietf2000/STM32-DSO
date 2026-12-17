@@ -1,22 +1,21 @@
-#include "UiControllerTask.h"
+#include <Setting/Content/MenuContent.h>
 #include "Screen.h"
-#include "Title/Title.h"
 #include "MenuScreen.h"
-#include "Divider/Divider.h"
-#include "Content/MenuContent/MenuContent.h"
 
 //----------------------------------------------------------------------------------------------------------//
-
+static void ScreentSettingDone();
 //----------------------------------------------------------------------------------------------------------//
 
-void ScreenControllerSetCallback(void (*callback)(UiControllerEvent key)){
-	UiControllerSetEventCallback(callback);
+void ScreenInit(){
+	MenuContentSetup();
+	MenuContentSetExitCallback(ScreentSettingDone);
+	MenuBackgroundInit();
 }
 
-void ScreentInit(){
-	MenuBackgroundInit();
-	TitleInit(SCREEN_TITLE_CONTENT_DEFFAULT);
-	DividerInit();
-	MenuContentInit();
-	ScreenControllerSetCallback(MenuContentController);
+void ScreenShow(){
+	MenuContentShow();
+}
+
+static void ScreentSettingDone(){
+
 }

@@ -869,7 +869,8 @@ void UiControllerCallback(void *argument)
   /* USER CODE BEGIN 5 */
 	/* Infinite loop */
 	GraphicsInit(&hdma2d);
-	ScreentInit();
+	ScreenInit();
+	ScreenShow();
 	for (;;) {
   		UiControllerMsgRead(UiControllerTaskHandle, UI_CONTROLLER_TASK_TIME_FOREVER);
 	}
