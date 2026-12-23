@@ -62,12 +62,14 @@ void DsoCoreSendMsgFromIsr(DsoCoreMsgType type, DsoCoreMsgParam *arg){
 	DsoCoreMsg *msg = NULL;
 	BaseType_t priority = pdFALSE;
 
-	if(DsoCoreFreeQueuePopIsr(&msg, &priority) == pdPASS){
-		msg->type = type;
-		if(arg != NULL)
-			msg->param = *arg;
-		DsoCoreReadyQueuePushIsr(msg, &priority);
-	}
+	if(DsoCoreFreeQueuePopIsr(&msg, &priority) != pdPASS)
+		return;
+
+	msg->type = type;
+	if(arg != NULL)
+		msg->param = *arg;
+	DsoCoreReadyQueuePushIsr(msg, &priority);
+
 	portYIELD_FROM_ISR(priority);
 }
 

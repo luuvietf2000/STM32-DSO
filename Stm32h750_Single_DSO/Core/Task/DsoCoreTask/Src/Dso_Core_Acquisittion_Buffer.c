@@ -1,6 +1,9 @@
 #include "Dso_Core_Acquisittion_Buffer.h"
+#include "MdmaCopy.h"
 
 //-------------------------------------------------------------------------------------------------------------------------//
+#define DSO_CORE_TASK_MDMA_BLOCK_COUNT													1
+#define DSO_CORE_TASK_MDMA_BLOCK_BUFFER_LENGTH(length)									(length*sizeof(uint16_t))
 #define DSO_CORE_ACQUISITITON_BUFFER_NEXT_INDEX(x, size)								((x + size) >= DSO_CORE_TASK_SAMPLE_BUFFER_LENGTH ? 0 : (x + size))
 #define DSO_CORE_ACQUISITTION_BUFFER_PER_INDEX(x, size)									((x < size) ? (DSO_CORE_TASK_SAMPLE_BUFFER_LENGTH - (size - x)) : (x - size))
 #define DSO_CORE_ACQUISITTION_BUFFER_LEVEL												(DSO_CORE_ACQUISITTION_SAMPLE_LEVELS - 1)
@@ -30,11 +33,40 @@ static uint32_t levelMax = 65535;
 static uint32_t levelMin = 0;
 static uint32_t levelMaxChuck;
 static uint32_t levelMinChuck;
+static StaticSemaphore_t mutexStatic;
+static SemaphoreHandle_t mutex;
 //-------------------------------------------------------------------------------------------------------------------------//
+static BaseType_t DsoCoreAcquisittionUnlock();
+static BaseType_t DsoCoreAcquisittionBlock(TickType_t tick);
+static uint16_t *DsoCoreGetAcquisitionBufferNextWritePtr(uint32_t size);
 static void DsoCoreGetPointPixel(uint32_t *pixel, uint32_t level, uint32_t offset, uint32_t levelMax, uint32_t levelMin);
 static void DsoCoreGetPeakDetectedSamples(GraphicsPoint *ptr, uint32_t indexBufferStart, uint32_t *sampleIndex, uint32_t *maxSample, uint32_t *minSample, uint32_t *maxChuck, uint32_t *minChuck,  uint32_t levelMax, uint32_t levelMin, uint32_t scaleSample);
 //-------------------------------------------------------------------------------------------------------------------------//
-uint16_t *DsoCoreGetAcquisitionBufferNextWritePtr(uint32_t size){
+static BaseType_t DsoCoreAcquisittionBlock(TickType_t tick){
+	return xSemaphoreTake(mutex, tick);
+}
+
+static BaseType_t DsoCoreAcquisittionUnlock(){
+	return xSemaphoreGive(mutex);
+}
+
+void DsoCoreAcquisittionCopyBuffer(uint16_t *src, uint32_t size){
+	DsoCoreAcquisittionBlock(DSO_CORE_ACQUISITTION_TIME_FOREVER);
+	uint16_t *des = DsoCoreGetAcquisitionBufferNextWritePtr(size);
+	MdmaContinuousMemory(
+		(uint32_t*) src,
+		(uint32_t*) des,
+		DSO_CORE_TASK_MDMA_BLOCK_BUFFER_LENGTH(size),
+		DSO_CORE_TASK_MDMA_BLOCK_COUNT
+	);
+	DsoCoreAcquisittionUnlock();
+}
+
+void DsoCoreAcquisitonInit(){
+	mutex = xSemaphoreCreateMutexStatic(&mutexStatic);
+}
+
+static uint16_t *DsoCoreGetAcquisitionBufferNextWritePtr(uint32_t size){
 	if(memoryState == DSO_CORE_TASK_ACQUISITTION_BUFFER_MEMORY_EMPTY){
 		memoryState = DSO_CORE_TASK_ACQUISITTION_BUFFER_MEMORY_AVAILABLE;
 		return acquisittionBuffer;
@@ -101,11 +133,14 @@ static uint32_t DsoCoreGetAcquisittionBufferSize(){
 	return size;
 }
 
-void DsoCoreProcessAcquisitionBufferChunk(GraphicsPoint *ptr, uint32_t *voltageMax, uint32_t *voltageMin){
+DsoCoreProcessAcquisitionBufferChunkResult DsoCoreProcessAcquisitionBufferChunk(GraphicsPoint *ptr, uint32_t *voltageMax, uint32_t *voltageMin){
+	DsoCoreAcquisittionBlock(DSO_CORE_ACQUISITTION_TIME_FOREVER);
 	uint32_t size = DsoCoreGetAcquisittionBufferSize();
 	uint32_t samplesRequired = samplePerPixel * DSO_CORE_ACQUISITTION_X_PIXELS_DISPLAY;
-	if(size < samplesRequired)
-		return;
+	if(size < samplesRequired){
+		DsoCoreAcquisittionUnlock();
+		return DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_FAILED;
+	}
 	levelMaxChuck = levelMinChuck = acquisittionBuffer[readIndex];
 	detectedSampleCount = 0;
 	DsoCoreGetPeakDetectedSamples(
@@ -123,4 +158,6 @@ void DsoCoreProcessAcquisitionBufferChunk(GraphicsPoint *ptr, uint32_t *voltageM
 	*voltageMax = DSO_CORE_ACQUISITTION_CONVERT_LEVEL(levelMaxChuck);
 	*voltageMin = DSO_CORE_ACQUISITTION_CONVERT_LEVEL(levelMinChuck);
 	DsoCoreGetAcquisitionBufferPerWritePtr(samplesRequired);
+	DsoCoreAcquisittionUnlock();
+	return DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_SUCCESS;
 }

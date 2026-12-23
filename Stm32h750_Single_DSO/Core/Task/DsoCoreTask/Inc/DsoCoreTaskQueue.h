@@ -3,15 +3,13 @@
 #include "FreeRTOS.h"
 #include "queue.h"
 #include "DsoCoreTaskConf.h"
+#include "semphr.h"
 
 //----------------------------------------------------------------------------------------------------------//
 #define DSO_CORE_TIME_FOREVER																	portMAX_DELAY
 #define DSO_CORE_TIME_NONE																		0
 //----------------------------------------------------------------------------------------------------------//
 typedef enum{
-	DSO_CORE_MSG_ADC_START,
-	DSO_CORE_MSG_ADC_STOP,
-	DSO_CORE_MSG_UPDATE_UI,
 	DSO_CORE_MSG_ACQUISITTION_COPY_BUFFER
 } DsoCoreMsgType;
 //----------------------------------------------------------------------------------------------------------//

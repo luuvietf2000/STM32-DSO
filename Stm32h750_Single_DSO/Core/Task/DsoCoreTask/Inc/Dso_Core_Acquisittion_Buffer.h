@@ -4,7 +4,18 @@
 #include "stdint.h"
 #include "GraphicsWaveformWidget.h"
 #include "DsoCoreTaskConf.h"
+#include "FreeRTOS.h"
+#include "semphr.h"
+
 //---------------------------------------------------------------------------//
+#define DSO_CORE_ACQUISITTION_TIME_NONE									0
+#define DSO_CORE_ACQUISITTION_TIME_FOREVER								portMAX_DELAY
+//---------------------------------------------------------------------------//
+typedef enum{
+	DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_FAILED,
+	DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_SUCCESS
+} DsoCoreProcessAcquisitionBufferChunkResult;
+
 typedef enum{
 	DSO_CORE_TASK_ACQUISITTION_MODE_SCROLL
 } DsoCoreAcquisittionMode;
@@ -14,7 +25,8 @@ typedef enum{
 	DSO_CORE_TASK_ACQUISITTION_BUFFER_MEMORY_AVAILABLE
 } DsoCoreAcquisittionBufferState;
 //---------------------------------------------------------------------------//
-uint16_t *DsoCoreGetAcquisitionBufferNextWritePtr(uint32_t size);
+void DsoCoreAcquisitonInit();
 uint16_t *DsoCoreGetAcquisitionBufferPerWritePtr(uint32_t size);
-void DsoCoreProcessAcquisitionBufferChunk(GraphicsPoint *ptr, uint32_t *voltageMax, uint32_t *voltageMin);
+void DsoCoreAcquisittionCopyBuffer(uint16_t *src, uint32_t size);
+DsoCoreProcessAcquisitionBufferChunkResult DsoCoreProcessAcquisitionBufferChunk(GraphicsPoint *ptr, uint32_t *voltageMax, uint32_t *voltageMin);
 #endif /* TASK_DSOCORETASK_INC_DSO_CORE_ACQUISITTION_BUFFER_H_ */

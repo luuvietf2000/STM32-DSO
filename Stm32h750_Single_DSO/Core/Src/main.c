@@ -445,7 +445,7 @@ static void MX_ADC3_Init(void)
   */
   sConfig.Channel = ADC_CHANNEL_0;
   sConfig.Rank = ADC_REGULAR_RANK_1;
-  sConfig.SamplingTime = ADC_SAMPLETIME_64CYCLES_5;
+  sConfig.SamplingTime = ADC_SAMPLETIME_16CYCLES_5;
   sConfig.SingleDiff = ADC_SINGLE_ENDED;
   sConfig.OffsetNumber = ADC_OFFSET_NONE;
   sConfig.Offset = 0;
@@ -790,12 +790,19 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOA, ST7789_DC_Pin|ST7789_RESET_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : ST7789_DC_Pin ST7789_RESET_Pin */
-  GPIO_InitStruct.Pin = ST7789_DC_Pin|ST7789_RESET_Pin;
+  /*Configure GPIO pin : ST7789_DC_Pin */
+  GPIO_InitStruct.Pin = ST7789_DC_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  HAL_GPIO_Init(ST7789_DC_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : ST7789_RESET_Pin */
+  GPIO_InitStruct.Pin = ST7789_RESET_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(ST7789_RESET_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : JOYSTICK_SW_Pin */
   GPIO_InitStruct.Pin = JOYSTICK_SW_Pin;
@@ -869,10 +876,11 @@ void UiControllerCallback(void *argument)
   /* USER CODE BEGIN 5 */
 	/* Infinite loop */
 	GraphicsInit(&hdma2d);
+	UiControllerTaskInit();
 	ScreenInit();
 	ScreenShow();
 	for (;;) {
-  		UiControllerMsgRead(UiControllerTaskHandle, UI_CONTROLLER_TASK_TIME_FOREVER);
+   		UiControllerMsgRead(UiControllerTaskHandle, UI_CONTROLLER_TASK_TIME_FOREVER);
 	}
   /* USER CODE END 5 */
 }
@@ -888,7 +896,6 @@ void DsoCoreTaskCallback(void *argument)
 {
   /* USER CODE BEGIN DsoCoreTaskCallback */
 	/* Infinite loop */
-	ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
 	DsoCoreInit();
 	MdmaCopyInit(&hmdma_mdma_channel0_sw_0);
 	for (;;) {

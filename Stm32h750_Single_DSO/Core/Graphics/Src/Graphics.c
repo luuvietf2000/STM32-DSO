@@ -202,6 +202,8 @@ void GraphicsSetMode(GraphicsDma2dMode mode){
  */
 
 void GraphicsDrawRectangle(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color){
+	if(width == 0 || height == 0)
+		return;
 	GraphicsSetMode(GRAPHICS_DMA2D_MODE_FILL_COLOR);
 	GraphicsSetAreaRequest(
 		x,

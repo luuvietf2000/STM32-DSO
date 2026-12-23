@@ -1,21 +1,29 @@
 #include <Setting/Content/MenuContent.h>
 #include "Screen.h"
 #include "MenuScreen.h"
+#include "MainScreen.h"
 
 //----------------------------------------------------------------------------------------------------------//
-static void ScreentSettingDone();
+static void OscilloscopeSettingDone();
+static void MainScreeExit();
 //----------------------------------------------------------------------------------------------------------//
 
 void ScreenInit(){
 	MenuContentSetup();
-	MenuContentSetExitCallback(ScreentSettingDone);
-	MenuBackgroundInit();
+	MenuContentSetExitCallback(OscilloscopeSettingDone);
+	MainScreenSetExitCallback(MainScreeExit);
 }
 
 void ScreenShow(){
+	MainScrrenInit();
+}
+
+static void MainScreeExit(){
+	MenuBackgroundInit();
 	MenuContentShow();
 }
 
-static void ScreentSettingDone(){
-
+static void OscilloscopeSettingDone(){
+	MenuBackgroundInit();
+	MainScrrenInit();
 }

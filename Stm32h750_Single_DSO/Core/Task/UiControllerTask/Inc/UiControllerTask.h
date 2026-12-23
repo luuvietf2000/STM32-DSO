@@ -13,8 +13,15 @@ typedef enum{
 	UI_CONTROLLER_EVENT_KEYBOARD_ENTER,
 	UI_CONTROLLER_EVENT_UPDATE
 } UiControllerEvent;
+
+typedef enum {
+    UI_CONTROLLER_UPDATE_DISABLE,
+    UI_CONTROLLER_UPDATE_ENABLE
+} UiControllerUpdateEnable;
 //----------------------------------------------------------------------------------------------------------//
+
 void UiControllerTaskInit();
 void UiControllerTaskHandle(UiControllerMsg *msg);
 void UiControllerSetEventCallback(void (*callback)(UiControllerEvent event));
+void UiControllerUpdateEnableState(UiControllerUpdateEnable state);
 #endif /* TASK_UICONTROLLERTASK_INC_UICONTROLLERTASK_H_ */

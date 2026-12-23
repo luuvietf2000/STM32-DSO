@@ -4,13 +4,14 @@
 #include "GraphicsTextMenuWidget.h"
 #include "GraphicsDigitSectorWidget.h"
 #include "Controller.h"
-
+#include "OscilloscopeSettings.h"
+//----------------------------------------------------------------------------------------------------------//
 
 //----------------------------------------------------------------------------------------------------------//
+static void MenuContentSetDefault();
 static void MenuContentOnItemSelected(uint16_t index);
 static void MenuContentVolPerDivController(UiControllerEvent event);
 static void MenuContentVolPerDivInit();
-static void MenuContentOnItemSelected(uint16_t index);
 static void MenuContentTimePerDivInit();
 static void MenuContentTimePerDivController(UiControllerEvent event);
 static void MenuContentTimePerDivInit();
@@ -24,6 +25,11 @@ static void MenuContentVoltageStartController(UiControllerEvent event);
 static void MenuContentTriggerLevelInit();
 static void MenuContentTriggerLevelController(UiControllerEvent event);
 static void MenuContentConnectSignal();
+static void MenuContentOnItemSelected(uint16_t index);
+static void MenuContentVolPerDivOnItemSelected(uint16_t index);
+static void MenuContentTimePerDivOnItemSelected(uint16_t index);
+static void MenuContentTriggerModeOnItemSelected(uint16_t index);
+static void MenuContentTriggerEdgeOnItemSelected(uint16_t index);
 static void MenuContentTriggerLevelOnExit(uint32_t value);
 static void MenuContentVoltageStartOnExit(uint32_t value);
 static void MenuContentController(UiControllerEvent event);
@@ -31,11 +37,38 @@ static void MenuContentInit();
 //----------------------------------------------------------------------------------------------------------//
 static void (*menuExitCallback) ();
 //----------------------------------------------------------------------------------------------------------//
+
+static void MenuContentVolPerDivOnItemSelected(uint16_t index) {
+    DsoSettingsSetVoltPerDiv(voltPerDivValues[index]);
+}
+
+static void MenuContentTimePerDivOnItemSelected(uint16_t index) {
+    DsoSettingsSetTimePerDiv(timePerDivValues[index]);
+}
+
+static void MenuContentTriggerModeOnItemSelected(uint16_t index) {
+    DsoSettingsSetTriggerMode(triggerModeValues[index]);
+}
+
+static void MenuContentTriggerEdgeOnItemSelected(uint16_t index) {
+    DsoSettingsSetTriggerEdge(triggerEdgeValues[index]);
+}
+
 void MenuContentSetExitCallback(void (*callback)()){
 	menuExitCallback = callback;
 }
 
+static void MenuContentSetDefault() {
+    DsoSettingsSetVoltPerDiv(voltPerDivValues[MENU_CONTENT_INDEX_DEFAULT]);
+    DsoSettingsSetTimePerDiv(timePerDivValues[MENU_CONTENT_INDEX_DEFAULT]);
+    DsoSettingsSetTriggerMode(triggerModeValues[MENU_CONTENT_INDEX_DEFAULT]);
+    DsoSettingsSetTriggerEdge(triggerEdgeValues[MENU_CONTENT_INDEX_DEFAULT]);
+    DsoSettingsSetTriggerLevel(MENU_CONTENT_TRIGGER_LEVEL_DEFAULT);
+    DsoSettingsSetVoltageStart(MENU_CONTENT_VOLTAGE_START_DEFAULT);
+}
+
 void MenuContentSetup(){
+	MenuContentSetDefault();
 	MenuContentConnectSignal();
 }
 
@@ -47,6 +80,10 @@ void MenuContentShow(){
 
 static void MenuContentConnectSignal(){
 	menuContent.onItemSelected = MenuContentOnItemSelected;
+	menuContentVolPerDiv.onItemSelected = MenuContentVolPerDivOnItemSelected;
+	menuContentTimePerDiv.onItemSelected = MenuContentTimePerDivOnItemSelected;
+	menuContentTriggerMode.onItemSelected = MenuContentTriggerModeOnItemSelected;
+	menuContentTriggerEdge.onItemSelected = MenuContentTriggerEdgeOnItemSelected;
 	menuContentTriggerLevel.onExitCallback = MenuContentTriggerLevelOnExit;
 	menuContentVoltageStart.onExitCallback = MenuContentVoltageStartOnExit;
 }
@@ -62,10 +99,12 @@ static void MenuContentController(UiControllerEvent event){
 }
 
 static void MenuContentTriggerLevelOnExit(uint32_t value){
+    DsoSettingsSetTriggerLevel(value);
 	MenuContentInit();
 }
 
 static void MenuContentVoltageStartOnExit(uint32_t value){
+	DsoSettingsSetVoltageStart(value);
 	MenuContentInit();
 }
 

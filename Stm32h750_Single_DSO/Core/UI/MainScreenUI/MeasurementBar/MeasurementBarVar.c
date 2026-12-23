@@ -15,7 +15,9 @@ const GraphicsTextWidget voltageMaxText = {
 	.background =VOLTAGE_MAX_TEXT_WIDGET_BACKGROUND_COLOR,
 	.textColor =VOLTAGE_MAX_TEXT_WIDGET_FONT_COLOR,
 	.fontPixel =VOLTAGE_MAX_TEXT_WIDGET_FONT_SIZE,
-	.content = voltageMaxContent
+	.content = voltageMaxContent,
+	.bufferSize = VOLTAGE_MIN_TEXT_SIZE_CONTENT,
+	.bufferSide = GRAPHICS_TEXT_WIDGET_BUFFER_SIDE_RAM
 };
 
 const GraphicsTextWidget voltageMinText = {
@@ -27,7 +29,9 @@ const GraphicsTextWidget voltageMinText = {
 	.background =VOLTAGE_MIN_TEXT_WIDGET_BACKGROUND_COLOR,
 	.textColor =VOLTAGE_MIN_TEXT_WIDGET_FONT_COLOR,
 	.fontPixel =VOLTAGE_MIN_TEXT_WIDGET_FONT_SIZE,
-	.content = voltageMinContent
+	.content = voltageMinContent,
+	.bufferSize = VOLTAGE_MAX_TEXT_SIZE_CONTENT,
+	.bufferSide = GRAPHICS_TEXT_WIDGET_BUFFER_SIDE_RAM
 };
 
 //----------------------------------------------------------------------------------------------------//

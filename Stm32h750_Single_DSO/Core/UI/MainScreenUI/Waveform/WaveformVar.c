@@ -1,12 +1,13 @@
 #include "WaveformVar.h"
 #include "GraphicsWaveformWidget.h"
+#include "WaveformConfig.h"
 
 //----------------------------------------------------------------------------------------------------//
-static GraphicsPoint points[WAVEFORM_CONTENT_WIDTH];
+static GraphicsPoint points[WAVEFORM_CONTENT_LENGHT];
 
 static GraphicsWaveformPoints pointLines = {
 	.points = points,
-	.pointCount = WAVEFORM_CONTENT_WIDTH,
+	.pointCount = WAVEFORM_CONTENT_LENGHT,
 	.pointColor = WAVEFORM_POINT_BACKGROUND,
 	.pointDisplay = 0
 };

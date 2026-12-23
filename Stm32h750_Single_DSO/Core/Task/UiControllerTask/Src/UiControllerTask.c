@@ -6,6 +6,7 @@
 
 //----------------------------------------------------------------------------------------------------------//
 static void (*eventCallback)(UiControllerEvent event);
+static UiControllerUpdateEnable updateEnableState;
 //----------------------------------------------------------------------------------------------------------//
 static void UiControllerInvokeEventCallback(UiControllerEvent event);
 //----------------------------------------------------------------------------------------------------------//
@@ -24,11 +25,20 @@ void UiControllerTaskHandle(UiControllerMsg *msg){
 
 
 void UiControllerTaskInit(){
+	updateEnableState = UI_CONTROLLER_UPDATE_DISABLE;
 	TimerSetUpdateUiCallback(UiControllerPushUpdateMsgIsrContext);
 	KeyBoardSetKeyEventCallback(UiControllerPushKeyBoardControlMsg);
-	UiControllerQueueInit();
 }
 
+void UiControllerUpdateEnableState(UiControllerUpdateEnable state){
+    if(state == UI_CONTROLLER_UPDATE_DISABLE && updateEnableState != UI_CONTROLLER_UPDATE_DISABLE){
+        TimerUpdateUiStop();
+        updateEnableState = UI_CONTROLLER_UPDATE_DISABLE;
+    }else if(state == UI_CONTROLLER_UPDATE_ENABLE && updateEnableState != UI_CONTROLLER_UPDATE_ENABLE){
+        TimerUpdateUiStart();
+        updateEnableState = UI_CONTROLLER_UPDATE_ENABLE;
+    }
+}
 
 void UiControllerSetEventCallback(void (*callback)(UiControllerEvent event)){
 	eventCallback = callback;

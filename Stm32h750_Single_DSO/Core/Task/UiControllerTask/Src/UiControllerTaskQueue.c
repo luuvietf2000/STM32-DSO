@@ -80,5 +80,5 @@ static BaseType_t UiControllerFreeQueuePopIsrContext(UiControllerMsg **msg, Base
 }
 
 static BaseType_t UiControllerReadyQueuePushIsrContent(UiControllerMsg *msg, BaseType_t *priority){
-	return xQueueSendFromISR(ready, msg, priority);
+	return xQueueSendFromISR(ready, &msg, priority);
 }

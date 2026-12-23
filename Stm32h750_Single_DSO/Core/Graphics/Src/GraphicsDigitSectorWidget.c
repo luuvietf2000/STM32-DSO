@@ -22,7 +22,7 @@ static void GraphicsDigitSectorBorderUpdate(GraphicsDigitSectorWidget *digitSect
 static void GraphicsDigitSectorDrawBackground(GraphicsDigitSectorWidget *digitSectorWidget);
 static void GraphicsDrawDigitSectorBase(GraphicsDigitSectorWidget *digitSectorWidget);
 static void GraphicsDigitSelectorCalculateItemLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint32_t x, uint32_t y, uint32_t widthItems, uint32_t heightItems, uint32_t *widthItem, uint16_t *widthText, uint16_t *xSet, uint16_t *ySet, uint16_t *heightItem);
-static void GraphicsDigitSelectorCalculateLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint32_t *x, uint32_t *y,  uint32_t *widthItems,uint32_t *heightItems);
+static void GraphicsDigitSelectorCalculateLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint16_t *x, uint16_t *y,  uint16_t *widthItems, uint16_t *heightItems);
 //----------------------------------------------------------------------------------------------------------//
 void GraphicsExitDigitSector(GraphicsDigitSectorWidget *digitSectorWidget){
 	if(digitSectorWidget->onExitCallback == NULL)
@@ -42,7 +42,7 @@ static uint32_t GraphicsGetBorderColor(GraphicsDigitSectorWidget *digitSectorWid
 	return infoItem->borderColor;
 }
 
-static void GraphicsDigitSelectorCalculateLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint32_t *x, uint32_t *y,  uint32_t *widthItems,uint32_t *heightItems){
+static void GraphicsDigitSelectorCalculateLayout(GraphicsDigitSectorWidget *digitSectorWidget, uint16_t *x, uint16_t *y,  uint16_t *widthItems, uint16_t *heightItems){
     GraphicsDigitSelectorControl *infoItem = &digitSectorWidget->selectorControlStyle;
     *widthItems = GRAPHICS_DIGIT_SELECTOR_CALCULATE_ITEM_SIZES(
         digitSectorWidget->width,
@@ -108,8 +108,8 @@ static void GraphicsDigitSectorTextUpdate(GraphicsDigitSectorWidget *digitSector
     GraphicsDigitSelectorControl *infoItem = &digitSectorWidget->selectorControlStyle;
     if(direction == 0 || digitSectorWidget->selectedIndex >= digitSectorWidget->itemsDisplay)
         return;
-    uint32_t x, y;
-    uint32_t widthItems, heightItems;
+    uint16_t x, y;
+    uint16_t widthItems, heightItems;
     GraphicsDigitSelectorCalculateLayout(
         digitSectorWidget,
         &x,
@@ -160,8 +160,8 @@ static void GraphicsDigitSectorBorderUpdate(GraphicsDigitSectorWidget *digitSect
 	int8_t newSectorIndex = digitSectorWidget->selectedIndex + direction;
 	if(newSectorIndex < 0 || newSectorIndex >= digitSectorWidget->itemsDisplay)
 		return;
-	uint32_t x, y;
-	uint32_t widthItems, heightItems;
+	uint16_t x, y;
+	uint16_t widthItems, heightItems;
 	GraphicsDigitSelectorCalculateLayout(
 	    digitSectorWidget,
 	    &x,
@@ -195,8 +195,8 @@ static void GraphicsDigitSectorBorderUpdate(GraphicsDigitSectorWidget *digitSect
 
 static void GraphicsDrawDigitSectorBase(GraphicsDigitSectorWidget *digitSectorWidget){
 	GraphicsDigitSelectorControl *infoItem = &digitSectorWidget->selectorControlStyle;
-	uint32_t x, y;
-	uint32_t widthItems, heightItems;
+	uint16_t x, y;
+	uint16_t widthItems, heightItems;
 	GraphicsDigitSelectorCalculateLayout(
 	    digitSectorWidget,
 	    &x,

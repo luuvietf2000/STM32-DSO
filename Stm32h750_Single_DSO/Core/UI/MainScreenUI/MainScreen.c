@@ -1,13 +1,12 @@
 #include "MainScreen.h"
 #include "GraphicsRectangleWidget.h"
+#include "OscilloscopeSettings.h"
+#include "Controller.h"
+#include "Waveform/WaveformConfig.h"
+#include "Dso_Core_Acquisittion_Buffer.h"
+#include "Timer.h"
+#include "Acquisittion.h"
 
-//----------------------------------------------------------------------------------------------------------//
-#define MAIN_SCREEN_UPDATE_IF_CHANGED(field, target, func)                  \
-    do {                                                 					\
-        if (field != target){ 												\
-            func(field);            										\
-        }                                                					\
-    } while (0)
 //----------------------------------------------------------------------------------------------------------//
 static const GraphicsRectangleWidget background = {
 	.x = MAIN_SCREEN_X,
@@ -18,76 +17,107 @@ static const GraphicsRectangleWidget background = {
 	.borderColor = MAIN_SCREEN_BACKGROUND_COLOR,
 	.color = MAIN_SCREEN_BACKGROUND_COLOR
 };
-
-static StatusBarConfig statusBarConfig;
-static MeasurementBarConfig measurementBarConfig;
+static void (*screenExitCallback) ();
+static GraphicsPoint waveformPoint[WAVEFORM_CONTENT_LENGHT];
 //----------------------------------------------------------------------------------------------------------//
-static void StatusBarInit(StatusBarConfig *statusBarParameter);
-
+static void MainScreenRunningController(UiControllerEvent event);
+static void MainScreenStoppedController(UiControllerEvent event);
+static void MainScreenRunningToStoppedHandler();
+static void MainScreenStoppedToRunningHandler();
+static void MainScreenParameterSetup();
+static void WaveformRequestUpdate();
+static void MainScreenSetAcquisitionState(AcquisittionOscilloscope state, UiControllerUpdateEnable updateState, void (*callback)(UiControllerEvent event));
 //----------------------------------------------------------------------------------------------------------//
 
-static void MeasurementBarInit(MeasurementBarConfig *measurementBarParameter){
-	SetVoltageMaxWidget(measurementBarParameter->voltageMax);
-	SetVoltageMinWidget(measurementBarParameter->voltageMin);
+void MainScreenSetExitCallback(void (*callback)(void)){
+    screenExitCallback = callback;
 }
 
-static void StatusBarInit(StatusBarConfig *statusBarParameter){
-	SetTimePerDivWidget(statusBarParameter->time);
-	SetVoltagePerDivWidget(statusBarParameter->voltage);
-	SetZoomModeTextWidget(statusBarParameter->zoomScale);
-	SetTriggerModeWidget(statusBarParameter->triggerMode);
-	SetAcquisittionStatusWidget(statusBarParameter->aquisittionState);
-	SetTriggerEdgeWidget(statusBarParameter->triggerEdge);
-	SetTriggerLevelWidget(statusBarParameter->triggerLevel);
+static void MeasurementBarShow(){
+	SetVoltageMaxWidget(0);
+	SetVoltageMinWidget(0);
 }
 
-void MeasurementBarRequestChanged(MeasurementBarConfig *measurementBarParameter){
-	MAIN_SCREEN_UPDATE_IF_CHANGED(measurementBarParameter->voltageMax,
-	                              measurementBarConfig.voltageMax,
-	                              SetVoltageMaxWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(measurementBarParameter->voltageMin,
-	                              measurementBarConfig.voltageMin,
-	                              SetVoltageMinWidget);
-	measurementBarConfig = *measurementBarParameter;
+static void StatusBarShow(){
+	DrawVoltagePerDivWidget(DsoSettingsGetVoltPerDiv());
+	DrawTimePerDivWidget(DsoSettingsGetTimePerDiv());
+	DrawVoltageStartWidget(DsoSettingsGetVoltageStart());
+	DrawTriggerModeWidget(DsoSettingsGetTriggerMode());
+	DrawAcquisittionStatusWidget(DsoSettingsGetAcquisitionState());
+	DrawTriggerEdgeWidget(DsoSettingsGetTriggerEdge());
+	DrawTriggerLevelWidget(DsoSettingsGetTriggerLevel());
 }
 
-void StatusBarRequestChanged(StatusBarConfig *statusBarParameter){
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->time,
-	                              statusBarConfig.time,
-	                              SetTimePerDivWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->voltage,
-	                              statusBarConfig.voltage,
-	                              SetVoltagePerDivWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->zoomScale,
-	                              statusBarConfig.zoomScale,
-	                              SetZoomModeTextWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->triggerMode,
-	                              statusBarConfig.triggerMode,
-	                              SetTriggerModeWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->aquisittionState,
-	                              statusBarConfig.aquisittionState,
-	                              SetAcquisittionStatusWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->triggerEdge,
-	                              statusBarConfig.triggerEdge,
-	                              SetTriggerEdgeWidget);
-
-	MAIN_SCREEN_UPDATE_IF_CHANGED(statusBarParameter->triggerLevel,
-	                              statusBarConfig.triggerLevel,
-	                              SetTriggerLevelWidget);
-	statusBarConfig = *statusBarParameter;
+static void MainScreenSetAcquisitionState(AcquisittionOscilloscope state, UiControllerUpdateEnable updateState, void (*callback)(UiControllerEvent event)){
+    DsoSettingsSetAcquisitionState(state);
+    UpdateAcquisittionStatusWidget(state);
+    UiControllerUpdateEnableState(updateState);
+    ControllerSetCallback(callback);
 }
 
-void MainScrrenInit(StatusBarConfig *statusBarParameter, MeasurementBarConfig *measurementBarParameter){
-	statusBarConfig = *statusBarParameter;
-	measurementBarConfig = *measurementBarParameter;
+static void MainScreenRunningToStoppedHandler(void){
+	MainScreenSetAcquisitionState(
+		OSCILLOSCOPE_ACQUISITION_STATE_STOPPED,
+		UI_CONTROLLER_UPDATE_DISABLE,
+		MainScreenStoppedController
+	);
+}
+static void MainScreenStoppedToRunningHandler(void){
+    MainScreenSetAcquisitionState(
+    	OSCILLOSCOPE_ACQUISITION_STATE_RUNNING,
+		UI_CONTROLLER_UPDATE_ENABLE,
+		MainScreenRunningController
+	);
+}
+
+static uint32_t limit = 0;
+static void WaveformRequestUpdate(){
+	uint32_t max, min;
+	DsoCoreProcessAcquisitionBufferChunk(waveformPoint, &max, &min);
+	if(DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_FAILED)
+		return;
+	WaveformUpdate(waveformPoint, WAVEFORM_CONTENT_LENGHT);
+	//limit++;
+}
+
+static void MainScreenRunningController(UiControllerEvent event){
+	switch(event){
+		case UI_CONTROLLER_EVENT_KEYBOARD_LEFT:
+			screenExitCallback();
+			break;
+		case UI_CONTROLLER_EVENT_KEYBOARD_ENTER:
+			MainScreenRunningToStoppedHandler();
+			break;
+		case UI_CONTROLLER_EVENT_UPDATE:
+			WaveformRequestUpdate();
+			break;
+		default:
+			break;
+	}
+}
+
+static void MainScreenStoppedController(UiControllerEvent event){
+	switch(event){
+		case UI_CONTROLLER_EVENT_KEYBOARD_ENTER:
+			MainScreenStoppedToRunningHandler();
+			break;
+		default:
+			break;
+	}
+}
+
+static void MainScreenParameterSetup(){
+	DsoSettingsSetAcquisitionState(OSCILLOSCOPE_ACQUISITION_STATE_RUNNING);
+}
+
+void MainScrrenInit(){
+	MainScreenParameterSetup();
 	GraphicsDrawRectangleWidget((GraphicsRectangleWidget*) &background);
-	StatusBarInit(statusBarParameter);
-	MeasurementBarInit(measurementBarParameter);
 	WaveformInit();
+	StatusBarShow();
+	MeasurementBarShow();
+	ControllerSetCallback(MainScreenRunningController);
+	UiControllerUpdateEnableState(UI_CONTROLLER_UPDATE_ENABLE);
+	SignalSamplerStart();
+	TimerTriggerAdcStart();
 }

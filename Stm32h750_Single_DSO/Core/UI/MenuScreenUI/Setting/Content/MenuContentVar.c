@@ -1,6 +1,7 @@
 #include <Setting/Content/MenuContentLayout.h>
 #include <Setting/Content/MenuContentVar.h>
 #include "GraphicsDigitSectorWidget.h"
+#include "OscilloscopeSettings.h"
 
 //----------------------------------------------------------------------------------------------------------//
 static const GraphicsTextMenuItem menuContentItems[] = {
@@ -46,6 +47,14 @@ GraphicsTextMenuWidget menuContent = {
 };
 //-----------------------------------------------------------------//
 
+const uint32_t voltPerDivValues[] = {
+    20,
+    50,
+    100,
+    200,
+    500
+};
+
 static const GraphicsTextMenuItem voltPerDivItems[] = {
     {.text = "20 mV/Div"},
     {.text = "50 mV/Div"},
@@ -84,10 +93,22 @@ GraphicsTextMenuWidget menuContentVolPerDiv = {
 	.lastSelectedColor = MENU_CONTENT_LAST_SELECTED_COLOR,
     .items = {
         .content = (GraphicsTextMenuItem*) voltPerDivItems,
-        .size = sizeof(voltPerDivItems) / sizeof(voltPerDivItems[0])
+        .size = sizeof(voltPerDivItems) / sizeof(voltPerDivItems[0]),
+		.lastSelectedIndex = MENU_CONTENT_INDEX_DEFAULT
     }
 };
 //-----------------------------------------------------------------//
+
+const uint32_t timePerDivValues[] = {
+    20,
+    50,
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    5000
+};
 
 static const GraphicsTextMenuItem timePerDivItems[] = {
     {.text = "20 uS/Div"},
@@ -130,11 +151,19 @@ GraphicsTextMenuWidget menuContentTimePerDiv = {
 	.lastSelectedColor = MENU_CONTENT_LAST_SELECTED_COLOR,
     .items = {
         .content = (GraphicsTextMenuItem*) timePerDivItems,
-        .size = sizeof(timePerDivItems) / sizeof(timePerDivItems[0])
+        .size = sizeof(timePerDivItems) / sizeof(timePerDivItems[0]),
+		.lastSelectedIndex = MENU_CONTENT_INDEX_DEFAULT
     }
 };
 
 //-----------------------------------------------------------------//
+
+const TriggerModeOscilloscope triggerModeValues[] = {
+    OSCILLOSCOPE_TRIGGER_MODE_AUTO,
+    OSCILLOSCOPE_TRIGGER_MODE_NORMAL,
+    OSCILLOSCOPE_TRIGGER_MODE_SINGLE
+};
+
 static const GraphicsTextMenuItem triggerModeItems[] = {
     {.text = "Auto"},
     {.text = "Normal"},
@@ -171,11 +200,19 @@ GraphicsTextMenuWidget menuContentTriggerMode = {
 	.lastSelectedColor = MENU_CONTENT_LAST_SELECTED_COLOR,
     .items = {
         .content = (GraphicsTextMenuItem*) triggerModeItems,
-        .size = sizeof(triggerModeItems) / sizeof(triggerModeItems[0])
+        .size = sizeof(triggerModeItems) / sizeof(triggerModeItems[0]),
+		.lastSelectedIndex = MENU_CONTENT_INDEX_DEFAULT
     }
 };
 
 //-----------------------------------------------------------------//
+
+const TriggerEdgeOscilloscope triggerEdgeValues[] = {
+    OSCILLOSCOPE_TRIGGER_EDGE_RISING,
+	OSCILLOSCOPE_TRIGGER_EDGE_FALLING,
+	OSCILLOSCOPE_TRIGGER_EDGE_RISING_FALLING
+};
+
 static const GraphicsTextMenuItem triggerEdgeItems[] = {
     {.text = "Rising Edge"},
     {.text = "Falling Edge"},
@@ -212,7 +249,8 @@ GraphicsTextMenuWidget menuContentTriggerEdge = {
 	.lastSelectedColor = MENU_CONTENT_LAST_SELECTED_COLOR,
     .items = {
         .content = (GraphicsTextMenuItem*) triggerEdgeItems,
-        .size = sizeof(triggerEdgeItems) / sizeof(triggerEdgeItems[0])
+        .size = sizeof(triggerEdgeItems) / sizeof(triggerEdgeItems[0]),
+		.lastSelectedIndex = MENU_CONTENT_INDEX_DEFAULT
     }
 };
 //-----------------------------------------------------------------//
@@ -251,7 +289,7 @@ GraphicsDigitSectorWidget menuContentTriggerLevel = {
         .paddingLeftRight = MENU_CONTENT_VOLTAGE_START_STYLE_PADDING_LEFT_RIGHT
     },
 
-    .value = 0,
+    .value = MENU_CONTENT_TRIGGER_LEVEL_DEFAULT,
     .maxValue = MENU_CONTENT_VOLTAGE_START_MAX,
     .minValue = MENU_CONTENT_VOLTAGE_START_MIN,
     .spacing = MENU_CONTENT_VOLTAGE_START_STYLE_SPACING
@@ -293,7 +331,7 @@ GraphicsDigitSectorWidget menuContentVoltageStart = {
         .paddingLeftRight = MENU_CONTENT_VOLTAGE_START_STYLE_PADDING_LEFT_RIGHT
     },
 
-    .value = 0,
+    .value = MENU_CONTENT_VOLTAGE_START_DEFAULT,
     .maxValue = MENU_CONTENT_VOLTAGE_START_MAX,
     .minValue = MENU_CONTENT_VOLTAGE_START_MIN,
     .spacing = MENU_CONTENT_VOLTAGE_START_STYLE_SPACING
