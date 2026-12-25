@@ -10,7 +10,7 @@
 #define DSO_CORE_ACQUISITTION_Y_PIXEL_MAX												(DSO_CORE_ACQUISITTION_Y_PIXELS_DISPLAY - 1)
 #define DSO_CORE_ACQUISITTION_Y_START_OFFSET											0
 #define DSO_CORE_ACQUISITTION_Y_END_OFFSET												1
-#define DSO_CORE_ACQUISITTION_CONVERT_LEVEL(level)										((float) level * DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MAX / DSO_CORE_ACQUISITTION_BUFFER_LEVEL)
+#define DSO_CORE_ACQUISITTION_CONVERT_LEVEL(level)										(level * DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MAX / DSO_CORE_ACQUISITTION_BUFFER_LEVEL)
 //--------------------------------------------------------//
 #if(DSO_CORE_ACQUISITTION_INVERT_MODE == DSO_CORE_ACQUISITTION_INVERT_PIXEL)
 	#define DSO_CORE_ACQUISITION_BUFFER_GET_PIXEL(level, range)							(DSO_CORE_ACQUISITTION_Y_PIXEL_MAX - ((uint32_t) level * DSO_CORE_ACQUISITTION_Y_PIXEL_MAX) / range)
@@ -37,6 +37,7 @@ static StaticSemaphore_t mutexStatic;
 static SemaphoreHandle_t mutex;
 //-------------------------------------------------------------------------------------------------------------------------//
 static BaseType_t DsoCoreAcquisittionUnlock();
+static void  DsoCoreAcquisittionSetNextReadIndex(uint32_t size);
 static BaseType_t DsoCoreAcquisittionBlock(TickType_t tick);
 static uint16_t *DsoCoreGetAcquisitionBufferNextWritePtr(uint32_t size);
 static void DsoCoreGetPointPixel(uint32_t *pixel, uint32_t level, uint32_t offset, uint32_t levelMax, uint32_t levelMin);
@@ -133,6 +134,13 @@ static uint32_t DsoCoreGetAcquisittionBufferSize(){
 	return size;
 }
 
+static void DsoCoreAcquisittionSetNextReadIndex(uint32_t size){
+	readIndex += size;
+	if(readIndex > (DSO_CORE_TASK_SAMPLE_BUFFER_LENGTH - 1))
+		readIndex -= DSO_CORE_TASK_SAMPLE_BUFFER_LENGTH;
+
+}
+
 DsoCoreProcessAcquisitionBufferChunkResult DsoCoreProcessAcquisitionBufferChunk(GraphicsPoint *ptr, uint32_t *voltageMax, uint32_t *voltageMin){
 	DsoCoreAcquisittionBlock(DSO_CORE_ACQUISITTION_TIME_FOREVER);
 	uint32_t size = DsoCoreGetAcquisittionBufferSize();
@@ -141,7 +149,7 @@ DsoCoreProcessAcquisitionBufferChunkResult DsoCoreProcessAcquisitionBufferChunk(
 		DsoCoreAcquisittionUnlock();
 		return DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_FAILED;
 	}
-	levelMaxChuck = levelMinChuck = acquisittionBuffer[readIndex];
+	maxSample = minSample = levelMaxChuck = levelMinChuck = acquisittionBuffer[readIndex];
 	detectedSampleCount = 0;
 	DsoCoreGetPeakDetectedSamples(
 		ptr,
@@ -157,7 +165,7 @@ DsoCoreProcessAcquisitionBufferChunkResult DsoCoreProcessAcquisitionBufferChunk(
 	);
 	*voltageMax = DSO_CORE_ACQUISITTION_CONVERT_LEVEL(levelMaxChuck);
 	*voltageMin = DSO_CORE_ACQUISITTION_CONVERT_LEVEL(levelMinChuck);
-	DsoCoreGetAcquisitionBufferPerWritePtr(samplesRequired);
+	DsoCoreAcquisittionSetNextReadIndex(samplesRequired);
 	DsoCoreAcquisittionUnlock();
 	return DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_SUCCESS;
 }

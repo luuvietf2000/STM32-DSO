@@ -19,7 +19,10 @@ static const GraphicsRectangleWidget background = {
 };
 static void (*screenExitCallback) ();
 static GraphicsPoint waveformPoint[WAVEFORM_CONTENT_LENGHT];
+static uint32_t voltageMax;
+static uint32_t voltageMin;
 //----------------------------------------------------------------------------------------------------------//
+static void UpdateMeasurementBarWidget(uint32_t *currentValue, uint32_t newValue, void (*callback) (uint32_t value));
 static void MainScreenRunningController(UiControllerEvent event);
 static void MainScreenStoppedController(UiControllerEvent event);
 static void MainScreenRunningToStoppedHandler();
@@ -34,8 +37,10 @@ void MainScreenSetExitCallback(void (*callback)(void)){
 }
 
 static void MeasurementBarShow(){
-	SetVoltageMaxWidget(0);
-	SetVoltageMinWidget(0);
+	voltageMax = VOLTAGE_MAX_DEFFAULT;
+	voltageMin = VOLTAGE_MIN_DEFFAULT;
+	DrawVoltageMaxWidget(voltageMax);
+	DrawVolateMinWidget(voltageMin);
 }
 
 static void StatusBarShow(){
@@ -70,14 +75,20 @@ static void MainScreenStoppedToRunningHandler(void){
 	);
 }
 
-static uint32_t limit = 0;
+static void UpdateMeasurementBarWidget(uint32_t *currentValue, uint32_t newValue, void (*callback) (uint32_t value)){
+    if (*currentValue == newValue)
+        return;
+    *currentValue = newValue;
+    callback(newValue);
+}
 static void WaveformRequestUpdate(){
 	uint32_t max, min;
 	DsoCoreProcessAcquisitionBufferChunk(waveformPoint, &max, &min);
 	if(DSO_CORE_PROCESS_ACQUISITION_BUFFER_CHUNK_FAILED)
 		return;
 	WaveformUpdate(waveformPoint, WAVEFORM_CONTENT_LENGHT);
-	//limit++;
+	UpdateMeasurementBarWidget(&voltageMax, max, SetVoltageMaxWidget);
+	UpdateMeasurementBarWidget(&voltageMin, min, SetVoltageMinWidget);
 }
 
 static void MainScreenRunningController(UiControllerEvent event){

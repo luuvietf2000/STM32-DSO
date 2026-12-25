@@ -23,7 +23,7 @@
  */
 static ADC_HandleTypeDef *signalSamplerAdc;
 
-__attribute__((section(".dma_buffer")))
+__attribute__((section(".dma_buffer"), aligned(32)))
 static uint16_t signalSamplerBuffer[ACQUISITTION_SIGNAL_SAMPLER_BUFFER_LENGTH];
 
 static void (*signalSamplerCallback)(uint16_t *ptr, uint32_t size) = NULL;
