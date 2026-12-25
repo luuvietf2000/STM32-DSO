@@ -3,7 +3,6 @@
 
 #include "DsoCoreTaskQueue.h"
 #include "stm32h7xx_hal.h"
-#include "DsoCoreModeConfig.h"
 //----------------------------------------------------------------------------------------------------------//
 void DsoCoreHandle(DsoCoreMsg *msg);
 void DsoCoreInit();

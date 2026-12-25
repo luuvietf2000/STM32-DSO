@@ -62,8 +62,8 @@
 #define MENU_CONTENT_VOLTAGE_START_STYLE_PADDING_TOP_BOTTOM               				10
 #define MENU_CONTENT_VOLTAGE_START_STYLE_SPACING                           				5
 
-#define MENU_CONTENT_VOLTAGE_START_MAX                                     				6600
-#define MENU_CONTENT_VOLTAGE_START_MIN                                     				0
+#define MENU_CONTENT_VOLTAGE_START_MAX                                     				50000
+#define MENU_CONTENT_VOLTAGE_START_MIN                                     				1
 
 
 #endif /* UI_MENUSCREENUI_SETTING_CONTENT_MENUCONTENTLAYOUT_H_ */

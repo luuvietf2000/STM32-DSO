@@ -2,6 +2,7 @@
 #include <Setting/Content/MenuContentVar.h>
 #include "GraphicsDigitSectorWidget.h"
 #include "OscilloscopeSettings.h"
+#include "UiConfig.h"
 
 //----------------------------------------------------------------------------------------------------------//
 static const GraphicsTextMenuItem menuContentItems[] = {
@@ -52,7 +53,8 @@ const uint32_t voltPerDivValues[] = {
     50,
     100,
     200,
-    500
+    500,
+	1000
 };
 
 static const GraphicsTextMenuItem voltPerDivItems[] = {
@@ -60,7 +62,8 @@ static const GraphicsTextMenuItem voltPerDivItems[] = {
     {.text = "50 mV/Div"},
     {.text = "100 mV/Div"},
     {.text = "200 mV/Div"},
-    {.text = "500 mV/Div"}
+    {.text = "500 mV/Div"},
+	{.text = "1 V/Div"}
 };
 
 GraphicsTextMenuWidget menuContentVolPerDiv = {

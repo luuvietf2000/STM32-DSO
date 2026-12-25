@@ -6,6 +6,7 @@
 #include "Dso_Core_Acquisittion_Buffer.h"
 #include "Timer.h"
 #include "Acquisittion.h"
+//----------------------------------------------------------------------------------------------------------//
 
 //----------------------------------------------------------------------------------------------------------//
 static const GraphicsRectangleWidget background = {
@@ -22,6 +23,7 @@ static GraphicsPoint waveformPoint[WAVEFORM_CONTENT_LENGHT];
 static uint32_t voltageMax;
 static uint32_t voltageMin;
 //----------------------------------------------------------------------------------------------------------//
+static void WaveformShow();
 static void UpdateMeasurementBarWidget(uint32_t *currentValue, uint32_t newValue, void (*callback) (uint32_t value));
 static void MainScreenRunningController(UiControllerEvent event);
 static void MainScreenStoppedController(UiControllerEvent event);
@@ -121,10 +123,20 @@ static void MainScreenParameterSetup(){
 	DsoSettingsSetAcquisitionState(OSCILLOSCOPE_ACQUISITION_STATE_RUNNING);
 }
 
+static void WaveformShow(){
+	WaveformInit();
+	uint32_t start = DsoSettingsGetVoltageStart();
+	uint32_t voltage = DsoSettingsGetVoltPerDiv();
+	DsoCoreAcquisittionSetLimitVoltage(
+		DSO_CORE_ACQUISITTION_GET_VALUE_MAX(start, voltage),
+		start
+	);
+}
+
 void MainScrrenInit(){
 	MainScreenParameterSetup();
 	GraphicsDrawRectangleWidget((GraphicsRectangleWidget*) &background);
-	WaveformInit();
+	WaveformShow();
 	StatusBarShow();
 	MeasurementBarShow();
 	ControllerSetCallback(MainScreenRunningController);

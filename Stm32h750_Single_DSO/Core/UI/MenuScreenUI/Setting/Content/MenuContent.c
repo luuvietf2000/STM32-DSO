@@ -5,6 +5,9 @@
 #include "GraphicsDigitSectorWidget.h"
 #include "Controller.h"
 #include "OscilloscopeSettings.h"
+#include "UiConfig.h"
+#include "Dso_Core_Acquisittion_Buffer.h"
+
 //----------------------------------------------------------------------------------------------------------//
 
 //----------------------------------------------------------------------------------------------------------//

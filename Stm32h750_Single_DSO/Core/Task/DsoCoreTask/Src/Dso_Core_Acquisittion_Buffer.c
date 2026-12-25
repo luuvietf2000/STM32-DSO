@@ -2,6 +2,10 @@
 #include "MdmaCopy.h"
 
 //-------------------------------------------------------------------------------------------------------------------------//
+#define ADC_MAX_VALUE       															65335U
+#define ADC_REFERENCE_MV    															3300U
+#define DSO_CORE_VOLTAGE_TO_ADC(voltage_mV) 											\
+((voltage_mV - DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MIN) * 65335ULL) / (DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MAX - DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MIN)
 #define DSO_CORE_TASK_MDMA_BLOCK_COUNT													1
 #define DSO_CORE_TASK_MDMA_BLOCK_BUFFER_LENGTH(length)									(length*sizeof(uint16_t))
 #define DSO_CORE_ACQUISITITON_BUFFER_NEXT_INDEX(x, size)								((x + size) >= DSO_CORE_TASK_SAMPLE_BUFFER_LENGTH ? 0 : (x + size))
@@ -10,7 +14,8 @@
 #define DSO_CORE_ACQUISITTION_Y_PIXEL_MAX												(DSO_CORE_ACQUISITTION_Y_PIXELS_DISPLAY - 1)
 #define DSO_CORE_ACQUISITTION_Y_START_OFFSET											0
 #define DSO_CORE_ACQUISITTION_Y_END_OFFSET												1
-#define DSO_CORE_ACQUISITTION_CONVERT_LEVEL(level)										(level * DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MAX / DSO_CORE_ACQUISITTION_BUFFER_LEVEL)
+#define DSO_CORE_ACQUISITTION_CONVERT_LEVEL(level)										\
+(DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MIN + ((uint32_t)level * DSO_CORE_ACQUISITTION_SAMPLE_VOLTAGE_MAX / DSO_CORE_ACQUISITTION_BUFFER_LEVEL))
 //--------------------------------------------------------//
 #if(DSO_CORE_ACQUISITTION_INVERT_MODE == DSO_CORE_ACQUISITTION_INVERT_PIXEL)
 	#define DSO_CORE_ACQUISITION_BUFFER_GET_PIXEL(level, range)							(DSO_CORE_ACQUISITTION_Y_PIXEL_MAX - ((uint32_t) level * DSO_CORE_ACQUISITTION_Y_PIXEL_MAX) / range)
@@ -29,8 +34,8 @@ static uint32_t detectedSampleIndex;
 static uint32_t maxSample;
 static uint32_t minSample;
 static uint32_t samplePerPixel = 100;
-static uint32_t levelMax = 65535;
-static uint32_t levelMin = 0;
+static uint32_t levelMax;
+static uint32_t levelMin;
 static uint32_t levelMaxChuck;
 static uint32_t levelMinChuck;
 static StaticSemaphore_t mutexStatic;
@@ -43,6 +48,12 @@ static uint16_t *DsoCoreGetAcquisitionBufferNextWritePtr(uint32_t size);
 static void DsoCoreGetPointPixel(uint32_t *pixel, uint32_t level, uint32_t offset, uint32_t levelMax, uint32_t levelMin);
 static void DsoCoreGetPeakDetectedSamples(GraphicsPoint *ptr, uint32_t indexBufferStart, uint32_t *sampleIndex, uint32_t *maxSample, uint32_t *minSample, uint32_t *maxChuck, uint32_t *minChuck,  uint32_t levelMax, uint32_t levelMin, uint32_t scaleSample);
 //-------------------------------------------------------------------------------------------------------------------------//
+
+void DsoCoreAcquisittionSetLimitVoltage(uint32_t voltageMax, uint32_t voltageMin){
+	levelMax = DSO_CORE_VOLTAGE_TO_ADC(voltageMax);
+	levelMin = DSO_CORE_VOLTAGE_TO_ADC(voltageMin);
+}
+
 static BaseType_t DsoCoreAcquisittionBlock(TickType_t tick){
 	return xSemaphoreTake(mutex, tick);
 }

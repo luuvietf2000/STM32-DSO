@@ -1,4 +1,5 @@
 #include "OscilloscopeSettings.h"
+#include "UiConfig.h"
 
 //----------------------------------------------------------------------------------------------------------//
 static uint32_t voltPerDivValue;
